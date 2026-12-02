@@ -1,0 +1,80 @@
+<form class="card entry-form" id="fo-form" novalidate>
+  <div class="section-head">
+    <h2 class="form-section">Order Details</h2>
+    <button type="button" class="btn btn-secondary clear-btn" id="fo-reset">Clear</button>
+  </div>
+  <div class="form-grid cols-3">
+    <div class="field">
+      <label for="orderNo">Order No <span class="req">*</span></label>
+      <input type="text" id="orderNo" name="orderNo" placeholder="e.g. FO-0001" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="deliveryDate">Expected Delivery Date</label>
+      <input type="date" id="deliveryDate" name="deliveryDate">
+    </div>
+    <div class="field">
+      <label for="farmName">Farm Location <span class="req">*</span></label>
+      <select id="farmName" name="farmName">
+        <option value="">Select farm</option>
+        <option value="Grower">Grower</option>
+        <option value="Layer">Layer</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="section-head items-head">
+    <h2 class="form-section">Item Details</h2>
+    <button type="button" class="btn btn-secondary add-item-btn">+ Add Item</button>
+  </div>
+  <p class="items-hint hint"></p>
+
+  <!-- One order can have many items. Each row below is saved as its own row in the sheet. -->
+  <div class="items-header">
+    <span>No</span>
+    <span>Item Code</span>
+    <span>Item Name <span class="req">*</span></span>
+    <span>Bag Qty <span class="req">*</span></span>
+    <span>Tonnage</span>
+    <span>Remarks</span>
+    <span></span>
+  </div>
+  <div class="items-list"></div>
+
+  <template class="item-row">
+    <div class="item-row">
+      <span class="item-no"></span>
+      <select data-key="itemCode" aria-label="Item Code"><option value="">Select item code</option></select>
+      <input type="text" data-key="itemName" placeholder="Item name" aria-label="Item Name" autocomplete="off">
+      <input type="number" data-key="bagQty" min="0" step="any" placeholder="Bag Qty" aria-label="Bag Qty">
+      <input type="number" data-key="tonnage" min="0" step="any" placeholder="Auto" aria-label="Tonnage (Bag Qty x 50 kg / 1000)" readonly tabindex="-1">
+      <input type="text" data-key="remarks" placeholder="Remarks" aria-label="Remarks" autocomplete="off">
+      <button type="button" class="item-remove" title="Remove this item" aria-label="Remove this item">✕</button>
+    </div>
+  </template>
+
+  <div class="form-actions">
+    <span class="form-status"></span>
+    <button type="submit" class="btn btn-save">Save</button>
+  </div>
+</form>
+
+<section class="saved-table-card list-section">
+  <div class="section-head">
+    <h2 class="form-section">Feed Orders</h2>
+    <div class="list-tools">
+      <label for="fo-month">Month</label>
+      <input type="month" id="fo-month" class="month-filter">
+      <label for="fo-week">Week</label>
+      <select id="fo-week" class="week-filter"></select>
+      <button type="button" class="btn btn-secondary all-months-btn">All</button>
+      <button type="button" class="btn btn-secondary refresh-btn">Refresh</button>
+    </div>
+  </div>
+  <div class="table-wrap saved-table-wrap">
+    <table class="data saved-table">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="last-empty saved-empty"></p>
+</section>

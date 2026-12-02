@@ -1,0 +1,59 @@
+{
+  "sheetTab": "C.Parent.Act",
+  "sheetUrlKey": "feedOrder",
+  "dateField": "date",
+  "defaultRange": "all",
+  "headColor": "#4B5563",
+  "headTextColor": "#FFFFFF",
+  "emptyText": "No actual in this period.",
+  "columns": [
+    [
+      "year",
+      "YEAR",
+      "text",
+      "center"
+    ],
+    [
+      "date",
+      "DATE",
+      "daymonth",
+      "center"
+    ],
+    [
+      "quantity",
+      "QUANTITY",
+      "number",
+      "left",
+      "Female"
+    ],
+    [
+      "foc4",
+      "FOC(4%)",
+      "number",
+      "left",
+      "Female"
+    ],
+    [
+      "total",
+      "TOTAL",
+      "number",
+      "left",
+      "Female"
+    ],
+    [
+      "foc14",
+      "FOC(14%)",
+      "number",
+      "left",
+      "Male"
+    ]
+  ],
+  "groupHeadColor": "#4B5563",
+  "groupHeadTextColor": "#FFFFFF",
+  "yearField": "year",
+  "defaultYear": "current",
+  "mergeKeys": [
+    "year"
+  ],
+  "plainRows": true
+}

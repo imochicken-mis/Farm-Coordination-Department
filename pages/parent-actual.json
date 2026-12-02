@@ -1,0 +1,9 @@
+{
+  "sheetTab": "C.Parent.Act",
+  "forecastTab": "C.Parent.For",
+  "sheetUrlKey": "feedOrder",
+  "calc": {
+    "foc4Percent": 4,
+    "foc14Percent": 14
+  }
+}

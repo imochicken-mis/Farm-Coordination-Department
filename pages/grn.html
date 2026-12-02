@@ -1,0 +1,106 @@
+<p class="page-note">Enter the Order No to automatically load the order, its items and the purchase order details.<br>Then complete the GRN details and save.</p>
+
+<form class="card entry-form top-accent" id="grn-form" novalidate>
+  <h2 class="form-section">Order Details</h2>
+  <div class="form-grid cols-3">
+    <div class="field">
+      <label for="orderNo">Order No <span class="req">*</span></label>
+      <input type="text" id="orderNo" name="orderNo" placeholder="e.g. FO-0001" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="deliveryDate">Expected Delivery Date</label>
+      <input type="date" id="deliveryDate" name="deliveryDate">
+    </div>
+    <div class="field">
+      <label for="farmName">Farm Location</label>
+      <input type="text" id="farmName" name="farmName" placeholder="Auto filled" autocomplete="off">
+    </div>
+  </div>
+
+  <h2 class="form-section">GRN Details</h2>
+  <div class="form-grid cols-4">
+    <div class="field">
+      <label for="grnNo">GRN No <span class="req">*</span></label>
+      <input type="text" id="grnNo" name="grnNo" placeholder="e.g. 11144" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="grnDate">GRN Date <span class="req">*</span></label>
+      <input type="date" id="grnDate" name="grnDate">
+    </div>
+    <div class="field">
+      <label for="chequeNo">Cheque No</label>
+      <input type="text" id="chequeNo" name="chequeNo" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="cicInvNo">CIC Inv No</label>
+      <input type="text" id="cicInvNo" name="cicInvNo" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="section-head items-head">
+    <h2 class="form-section">Item Details</h2>
+    <button type="button" class="btn btn-secondary item-edit-btn" disabled>Edit</button>
+  </div>
+  <p class="items-hint hint"></p>
+
+  <!-- All items of the order are loaded when the Order No is entered.
+       Each row below is saved as its own row in the sheet (with the same GRN No). -->
+  <div class="items-header cols-9">
+    <span>No</span>
+    <span>Item Code</span>
+    <span>Item Name <span class="req">*</span></span>
+    <span>Bag Qty</span>
+    <span>Tonnage</span>
+    <span>PO No <span class="req">*</span></span>
+    <span>PO Date</span>
+    <span>Value</span>
+    <span></span>
+  </div>
+  <div class="items-list"></div>
+
+  <template class="item-row">
+    <div class="item-row cols-9">
+      <span class="item-no"></span>
+      <input type="text" data-key="itemCode" placeholder="Auto filled" aria-label="Item Code" autocomplete="off">
+      <input type="text" data-key="itemName" placeholder="Auto filled" aria-label="Item Name" autocomplete="off">
+      <input type="number" data-key="bagQty" min="0" step="any" placeholder="Auto filled" aria-label="Bag Qty">
+      <input type="number" data-key="tonnage" min="0" step="any" placeholder="0" aria-label="Tonnage">
+      <input type="text" data-key="poNo" placeholder="Auto filled" aria-label="PO No" autocomplete="off">
+      <input type="date" data-key="poDate" aria-label="PO Date">
+      <input type="number" data-key="value" min="0" step="any" placeholder="0.00" aria-label="Value">
+      <button type="button" class="item-remove" title="Remove this item" aria-label="Remove this item">✕</button>
+    </div>
+  </template>
+
+  <div class="items-total">
+    <span>Total Tonnage <strong data-sum="tonnage">0</strong></span>
+    <span>Total Value <strong class="items-total-value" data-sum="value" data-format="money">0.00</strong></span>
+  </div>
+
+  <div class="form-actions">
+    <span class="form-status"></span>
+    <button type="button" class="btn btn-secondary clear-btn" id="grn-reset">Clear</button>
+    <button type="submit" class="btn btn-save">Save GRN</button>
+  </div>
+</form>
+
+<section class="saved-table-card list-section">
+  <div class="section-head">
+    <h2 class="form-section">GRN List</h2>
+    <div class="list-tools">
+      <label for="grn-month">Month</label>
+      <input type="month" id="grn-month" class="month-filter">
+      <label for="grn-week">Week</label>
+      <select id="grn-week" class="week-filter"></select>
+      <button type="button" class="btn btn-secondary all-months-btn">All</button>
+      <button type="button" class="btn btn-secondary refresh-btn">Refresh</button>
+    </div>
+  </div>
+  <div class="table-wrap saved-table-wrap">
+    <table class="data saved-table">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="last-empty saved-empty"></p>
+</section>

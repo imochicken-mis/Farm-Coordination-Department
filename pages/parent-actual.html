@@ -1,0 +1,46 @@
+<p class="page-note">Select a year: the forecast of that year is loaded here. Check each row.<br>If a row is correct, press the ✓ mark. If it is different, press the pen (✎), change it, then press ✓. Only the rows with the ✓ mark are saved.</p>
+
+<form class="card entry-form top-accent" id="pa-form" novalidate>
+  <div class="section-head">
+    <h2 class="form-section">Parents Bird Actual</h2>
+    <span class="pa-source"></span>
+  </div>
+
+  <div class="pa-toolbar">
+    <div class="field pa-year-field">
+      <label for="pa-year">Year <span class="req">*</span></label>
+      <select id="pa-year"><option value="">Select year</option></select>
+    </div>
+    <div class="pa-tools">
+      <button type="button" class="btn btn-secondary pa-reset">Reset</button>
+      <button type="button" class="btn btn-secondary pa-add">+ Add Row</button>
+      <button type="button" class="btn btn-secondary pa-all">✓ Confirm all</button>
+    </div>
+  </div>
+  <p class="pa-hint hint"></p>
+
+  <div class="pa-header">
+    <span>No</span>
+    <span>Date</span>
+    <span>Quantity</span>
+    <span>FOC (4%)</span>
+    <span>Total</span>
+    <span>FOC (14%)</span>
+    <span>Edit / Confirm</span>
+  </div>
+  <div class="pa-rows"></div>
+  <div class="pa-total">
+    <span class="pa-total-label">Confirmed total</span>
+    <span class="num" data-sum="quantity">0</span>
+    <span class="num" data-sum="foc4">0</span>
+    <span class="num" data-sum="total">0</span>
+    <span class="num" data-sum="foc14">0</span>
+    <span></span>
+  </div>
+  <p class="pa-summary"></p>
+
+  <div class="form-actions">
+    <span class="form-status"></span>
+    <button type="submit" class="btn btn-save pa-save">Save confirmed rows</button>
+  </div>
+</form>

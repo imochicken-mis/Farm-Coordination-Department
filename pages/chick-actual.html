@@ -1,0 +1,56 @@
+<p class="page-note">Type the Hatch No and press Enter: the Hatch Date, the cage numbers and the forecast (pink row) are loaded.<br>Then add as many lines as you need (one line per Chicks Code) and save.</p>
+
+<form class="card entry-form top-accent" id="ca-form" novalidate>
+  <h2 class="form-section">Hatch Details</h2>
+  <div class="form-grid cols-4">
+    <div class="field">
+      <label for="hatchNo">Hatch No <span class="req">*</span></label>
+      <input type="text" id="hatchNo" name="hatchNo" placeholder="Type and press Enter" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="deliveryDate">Hatch Date <span class="req">*</span></label>
+      <input type="date" id="deliveryDate" name="deliveryDate">
+    </div>
+  </div>
+  <p class="hint act-hint"></p>
+
+  <div class="section-head act-head">
+    <h2 class="form-section">Distribution Lines</h2>
+    <button type="button" class="btn btn-secondary act-add">+ Add line</button>
+  </div>
+
+  <div class="act-wrap">
+    <table class="act-table">
+      <thead></thead>
+      <tbody class="act-lines"></tbody>
+      <tfoot></tfoot>
+    </table>
+  </div>
+
+  <div class="form-actions">
+    <span class="form-status"></span>
+    <button type="button" class="btn btn-secondary clear-btn" id="ca-reset">Clear</button>
+    <button type="submit" class="btn btn-save">Save Actual</button>
+  </div>
+</form>
+
+<section class="saved-table-card list-section">
+  <div class="section-head">
+    <h2 class="form-section">Chicks Distribution Actual</h2>
+    <div class="list-tools">
+      <label for="ca-month">Month</label>
+      <input type="month" id="ca-month" class="month-filter">
+      <label for="ca-week">Week</label>
+      <select id="ca-week" class="week-filter"></select>
+      <button type="button" class="btn btn-secondary all-months-btn">All</button>   
+      <button type="button" class="btn btn-secondary refresh-btn">Refresh</button>  
+    </div>
+  </div>
+  <div class="table-wrap saved-table-wrap">
+    <table class="data saved-table">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="last-empty saved-empty"></p>
+</section>

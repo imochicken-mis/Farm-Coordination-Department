@@ -1,0 +1,88 @@
+{
+  "sheetTab": "C.Parent.For",
+  "sheetUrlKey": "feedOrder",
+  "storageKey": "parentForecastEntries.v1",
+  "focus": "date",
+  "requireTabSupport": true,
+  "required": [
+    "date",
+    "quantity"
+  ],
+  "fields": [
+    [
+      "year",
+      "Year"
+    ],
+    [
+      "date",
+      "Date"
+    ],
+    [
+      "quantity",
+      "Quantity"
+    ],
+    [
+      "foc4",
+      "FOC (4%)"
+    ],
+    [
+      "total",
+      "Total"
+    ],
+    [
+      "foc14",
+      "FOC (14%)"
+    ]
+  ],
+  "calc": {
+    "foc4Percent": 4,
+    "foc14Percent": 14,
+    "note": "foc4 = quantity x 4%.  total = quantity + foc4.  foc14 = quantity x 14%.  Each result is rounded to a whole number and can be typed over."
+  },
+  "savedTable": {
+    "columns": [
+      [
+        "year",
+        "Year",
+        "text"
+      ],
+      [
+        "date",
+        "Date",
+        "date"
+      ],
+      [
+        "quantity",
+        "Quantity",
+        "number",
+        true
+      ],
+      [
+        "foc4",
+        "FOC (4%)",
+        "number",
+        true
+      ],
+      [
+        "total",
+        "Total",
+        "number",
+        true
+      ],
+      [
+        "foc14",
+        "FOC (14%)",
+        "number",
+        true
+      ]
+    ],
+    "serial": true,
+    "monthField": "date",
+    "dateOrder": "asc",
+    "fromSheet": true,
+    "empty": "No forecasts found in the Google Sheet yet.",
+    "emptyMonth": "No forecasts in this month.",
+    "emptyWeek": "No forecasts in this week.",
+    "defaultMonth": "all"
+  }
+}

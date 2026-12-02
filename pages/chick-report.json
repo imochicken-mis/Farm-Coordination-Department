@@ -1,0 +1,97 @@
+{
+  "sheetTab": "C.Dist.Actual",
+  "sheetUrlKey": "feedOrder",
+  "dateField": "deliveryDate",
+  "title": "HATCHERY CHICKS DISTRIBUTION",
+  "titleBg": "#124E12",
+  "titleColor": "#000000",
+  "emptyText": "No chicks distribution in this period.",
+  "columns": [
+    {
+      "key": "deliveryDate",
+      "label": "DATE",
+      "type": "date",
+      "bg": "#A9DEF6",
+      "color": "#000000"
+    },
+    {
+      "key": "chicksCode",
+      "label": "CHICKS CODE",
+      "type": "text",
+      "bg": "#BDF3D0",
+      "group": "HATCHERY OUT CHICKS",
+      "color": "#000000"
+    },
+    {
+      "key": "quantity",
+      "label": "QUANTITY",
+      "type": "number",
+      "bg": "#BDF3D0",
+      "group": "HATCHERY OUT CHICKS",
+      "color": "#000000"
+    },
+    {
+      "key": "pannalaQty",
+      "label": "PANNALA",
+      "type": "number",
+      "bg": "#A9DEF6",
+      "color": "#000000"
+    },
+    {
+      "key": "kotadeniyawaQty",
+      "label": "KOTADENIYAWA",
+      "type": "number",
+      "bg": "#A9DEF6",
+      "color": "#000000"
+    },
+    {
+      "key": "bandaragamaQty",
+      "label": "BANDARAGAMA",
+      "type": "number",
+      "bg": "#A9DEF6",
+      "color": "#000000"
+    },
+    {
+      "key": "weerapokunaQty",
+      "label": "WEERAPOKUNA",
+      "type": "number",
+      "bg": "#A9DEF6",
+      "color": "#000000"
+    },
+    {
+      "key": "epaladeniyaQty",
+      "label": "EPALADENIYA",
+      "type": "number",
+      "bg": "#A9DEF6",
+      "color": "#000000"
+    },
+    {
+      "key": "buybackQty",
+      "label": "BUY BACK",
+      "type": "number",
+      "bg": "#A9DEF6",
+      "color": "#000000"
+    },
+    {
+      "key": "saleQty",
+      "label": "SALE",
+      "type": "number",
+      "bg": "#BDF3D0",
+      "color": "#000000"
+    },
+    {
+      "key": "cullsQty",
+      "label": "CULLS CHICKS SALE",
+      "type": "number",
+      "bg": "#BDF3D0",
+      "color": "#000000"
+    },
+    {
+      "key": "totalSale",
+      "label": "TOTAL SALE",
+      "type": "number",
+      "bg": "#FFF7A8",
+      "color": "#000000"
+    }
+  ]
+}

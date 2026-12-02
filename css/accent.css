@@ -1,0 +1,147 @@
+/* Colour schemes (accent colour).
+   The page always uses the blue scheme (<html data-accent="blue">); the green values below are only a fallback.
+
+   HOW TO ADD ANOTHER COLOUR: copy the  html[data-accent="blue"]  block, rename it
+   (for example  "purple"), change the values, then add one more  .accent-dot[data-accent="purple"]
+   rule below and one more dot button in index.html. Nothing else needs to change,
+   because every other css file only uses these variables. */
+
+/* ---------- green (default) ---------- */
+:root {
+  --accent: #2f7d4f;              /* main colour: buttons, active tab, focus line */
+  --accent-rgb: 47, 125, 79;      /* same colour for rgba() glows */
+  --accent-bright: #3fa569;       /* lighter end of the active tab gradient, glows */
+  --accent-bright-rgb: 63, 165, 105;
+  --accent-deep: #1f3b2d;         /* sidebar, table header */
+  --accent-strip: #9bdcb5;        /* strip across the top of a card */
+  --accent-soft: #d9f2e1;         /* light button / badge background */
+  --accent-soft-hover: #c6ebd2;
+  --accent-ink: #1f6b3f;          /* text on the soft background */
+  --accent-heading: #2f5d43;      /* section headings */
+  --accent-tint: #e9f4ed;         /* row hover */
+  --accent-tint-2: #e6f3ea;
+  --accent-wash: #f4fbf6;         /* field focus background */
+  /* dark mode */
+  --dk-soft: #1f4a33;
+  --dk-ink: #a6e8c0;
+  --dk-soft-hover: #26593e;
+  --dk-text: #7fd1a0;
+  --dk-hover: #26382e;
+  --dk-foot: #22302a;
+  --dk-head: #1f4a35;
+  --dk-icon: #23332b;
+}
+
+/* ---------- blue ---------- */
+html[data-accent="blue"] {
+  --bg: #e8edf3;
+  --sidebar-text:#cfd8f0;
+  --accent: #2b6cb0;
+  --accent-rgb: 43, 108, 176;
+  --accent-bright: #4a90d9;
+  --accent-bright-rgb: 74, 144, 217;
+  --accent-deep:#1b2a5b;
+  --accent-strip: #93c5fd;
+  --accent-soft: #dbeafe;
+  --accent-soft-hover: #c3dafe;
+  --accent-ink: #1e4e8c;
+  --accent-heading: #1e4e8c;
+  --accent-tint: #e8f1fb;
+  --accent-tint-2: #e3eefa;
+  --accent-wash: #f2f7fd;
+  --dk-soft:#1b2a5b;
+  --dk-ink:#b4c6f5;
+  --dk-soft-hover:#243a78;
+  --dk-text:#98b0ee;
+  --dk-hover:#22346d;
+  --dk-foot:#17234d;
+  --dk-head:#2a4285;
+  --dk-icon:#22346d;
+}
+
+/* ==== greys:start (written by the find & replace script) ==== */
+/* Greyish tints used for table rows, borders, soft backgrounds and text.
+   Green: the original greenish greys. Blue: the same lightness with a blue hue (light blue tints). */
+:root {
+  --n-1c2b22: #1c2b22;
+  --n-26332b: #26332b;
+  --n-3b4a41: #3b4a41;
+  --n-4d5d53: #4d5d53;
+  --n-5b6a61: #5b6a61;
+  --n-66766d: #66766d;
+  --n-6b7a71: #6b7a71;
+  --n-6f7f77: #6f7f77;
+  --n-8fa097: #8fa097;
+  --n-9aa79f: #9aa79f;
+  --n-9fb2a7: #9fb2a7;
+  --n-a5b0a9: #a5b0a9;
+  --n-a7b2ab: #a7b2ab;
+  --n-a9b8af: #a9b8af;
+  --n-b9c4bd: #b9c4bd;
+  --n-b9c6bf: #b9c6bf;
+  --n-c3cec7: #c3cec7;
+  --n-c9d3cc: #c9d3cc;
+  --n-cdd6d0: #cdd6d0;
+  --n-cfd8d2: #cfd8d2;
+  --n-cfe3d6: #cfe3d6;
+  --n-d5dcd7: #d5dcd7;
+  --n-d6dfd9: #d6dfd9;
+  --n-dfe6e1: #dfe6e1;
+  --n-e1e6e2: #e1e6e2;
+  --n-e3e9e5: #e3e9e5;
+  --n-e4eae6: #e4eae6;
+  --n-e4ede7: #e4ede7;
+  --n-e5ebe7: #e5ebe7;
+  --n-e8ebe9: #e8ebe9;
+  --n-e8ece9: #e8ece9;
+  --n-e9efeb: #e9efeb;
+  --n-edf1ee: #edf1ee;
+  --n-eef1ee: #eef1ee;
+  --n-eef2ef: #eef2ef;
+  --n-f1f5f2: #f1f5f2;
+  --n-f3f6f4: #f3f6f4;
+  --n-f3f7f5: #f3f7f5;
+  --n-f6f9f7: #f6f9f7;
+}
+html[data-accent="blue"] {
+  --n-1c2b22: #1c232b;
+  --n-26332b: #262c33;
+  --n-3b4a41: #3b424a;
+  --n-4d5d53: #4b545f;
+  --n-5b6a61: #57626e;
+  --n-66766d: #616d7b;
+  --n-6b7a71: #657280;
+  --n-6f7f77: #697685;
+  --n-8fa097: #8b97a4;
+  --n-9aa79f: #95a0ac;
+  --n-9fb2a7: #9ea8b3;
+  --n-a5b0a9: #a0aab5;
+  --n-a7b2ab: #a3acb6;
+  --n-a9b8af: #a7b0ba;
+  --n-b9c4bd: #b7bec6;
+  --n-b9c6bf: #b8bfc7;
+  --n-c3cec7: #c2c8cf;
+  --n-c9d3cc: #c8ced4;
+  --n-cdd6d0: #ccd1d7;
+  --n-cfd8d2: #ced3d9;
+  --n-cfe3d6: #cdd8e5;
+  --n-d5dcd7: #d4d8dd;
+  --n-d6dfd9: #cfdae6;
+  --n-dfe6e1: #d9e2ec;
+  --n-e1e6e2: #dbe3ec;
+  --n-e3e9e5: #dee5ee;
+  --n-e4eae6: #dfe6ef;
+  --n-e4ede7: #e1e8f0;
+  --n-e5ebe7: #e1e8ef;
+  --n-e8ebe9: #e3e9f0;
+  --n-e8ece9: #e3eaf1;
+  --n-e9efeb: #e6ecf2;
+  --n-edf1ee: #e7eef7;
+  --n-eef1ee: #e8eff7;
+  --n-eef2ef: #e8f0f8;
+  --n-f1f5f2: #edf3f9;
+  --n-f3f6f4: #eff4fa;
+  --n-f3f7f5: #f0f5fa;
+  --n-f6f9f7: #f4f7fb;
+}
+/* ==== greys:end ==== */

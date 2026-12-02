@@ -1,0 +1,140 @@
+{
+  "sheetTab": "C.Dist.Actual",
+  "forecastTab": "C.Dist.Forecast",
+  "sheetUrlKey": "feedOrder",
+  "storageKey": "chickActualEntries.v1",
+  "focus": "hatchNo",
+  "requireTabSupport": true,
+  "required": [
+    "hatchNo",
+    "deliveryDate"
+  ],
+  "fields": [
+    [
+      "hatchNo",
+      "Hatch No"
+    ],
+    [
+      "deliveryDate",
+      "Hatch Date"
+    ]
+  ],
+  "places": [
+    [
+      "pannalaQty",
+      "Pannala",
+      "pannala"
+    ],
+    [
+      "kotadeniyawaQty",
+      "Kotadeniyawa",
+      "kotadeniyawa"
+    ],
+    [
+      "weerapokunaQty",
+      "Weerapokuna",
+      "weerapokuna"
+    ],
+    [
+      "epaladeniyaQty",
+      "Epaladeniya",
+      "epaladeniya"
+    ],
+    [
+      "buybackQty",
+      "Buy Back",
+      "buyback"
+    ],
+    [
+      "saleQty",
+      "Sale",
+      "sale"
+    ]
+  ],
+  "savedTable": {
+    "columns": [
+      [
+        "hatchNo",
+        "Hatch No",
+        "text"
+      ],
+      [
+        "deliveryDate",
+        "Hatch Date",
+        "date"
+      ],
+      [
+        "chicksCode",
+        "Chicks Code",
+        "text"
+      ],
+      [
+        "quantity",
+        "Quantity",
+        "number",
+        true
+      ],
+      [
+        "pannalaQty",
+        "Pannala",
+        "number",
+        true
+      ],
+      [
+        "kotadeniyawaQty",
+        "Kotadeniyawa",
+        "number",
+        true
+      ],
+      [
+        "weerapokunaQty",
+        "Weerapokuna",
+        "number",
+        true
+      ],
+      [
+        "epaladeniyaQty",
+        "Epaladeniya",
+        "number",
+        true
+      ],
+      [
+        "buybackQty",
+        "Buy Back",
+        "number",
+        true
+      ],
+      [
+        "saleQty",
+        "Sale",
+        "number",
+        true
+      ],
+      [
+        "cullsQty",
+        "Culls Chicks Sale",
+        "number",
+        true
+      ],
+      [
+        "totalSale",
+        "Total Sale",
+        "number",
+        true
+      ]
+    ],
+    "merge": {
+      "by": "hatchNo",
+      "columns": [
+        "hatchNo",
+        "deliveryDate"
+      ]
+    },
+    "monthField": "deliveryDate",
+    "dateOrder": "asc",
+    "fromSheet": true,
+    "empty": "No actual distribution found in the Google Sheet yet.",
+    "emptyMonth": "No actual distribution in this month.",
+    "emptyWeek": "No actual distribution in this week."
+  }
+}

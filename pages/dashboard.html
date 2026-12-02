@@ -1,0 +1,152 @@
+<section class="dashboard-filter-bar">
+  <input id="dashboard-month" type="month">
+  <select id="dashboard-year" class="dashboard-year" hidden aria-label="Select year"></select>
+  <h2 class="dashboard-page-name">Actual Feed Dispatch Dashboard</h2>
+  <div class="dashboard-mode-switch" aria-label="Dashboard type">
+    <button type="button" class="dashboard-mode active" data-dashboard-type="feed" title="Feed Dashboard" aria-label="Feed Dashboard">
+      <img src="Assets/feed.png" alt="Feed">
+    </button>
+    <button type="button" class="dashboard-mode" data-dashboard-type="chicks" title="Chicks Dashboard" aria-label="Chicks Dashboard">
+      <img src="Assets/chicks.png" alt="Chicks">
+    </button>
+    <button type="button" class="dashboard-mode" data-dashboard-type="parents" title="Parents Bird Dashboard" aria-label="Parents Bird Dashboard">
+      <img src="Assets/parents-bird.png" alt="Parents Bird">
+    </button>
+  </div>
+</section>
+
+<section class="dashboard-kpis" aria-label="Dashboard summary">
+  <article class="dashboard-kpi-card">
+    <span class="dashboard-kpi-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l2 13H4L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Total Bags</span>
+    <div class="dashboard-kpi-row">
+      <strong class="dashboard-kpi-value" data-kpi="bags">0</strong>
+      <span class="dashboard-kpi-spark" data-spark="bags"></span>
+    </div>
+    <span class="dashboard-kpi-delta" data-delta="bags"></span>
+  </article>
+  <article class="dashboard-kpi-card">
+    <span class="dashboard-kpi-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7h14M7 21h10"/><path d="m5 7 3 6H2l3-6ZM19 7l3 6h-8l3-6Z"/></svg>Total Ton</span>
+    <div class="dashboard-kpi-row">
+      <strong class="dashboard-kpi-value" data-kpi="ton">0</strong>
+      <span class="dashboard-kpi-spark" data-spark="ton"></span>
+    </div>
+    <span class="dashboard-kpi-delta" data-delta="ton"></span>
+  </article>
+  <article class="dashboard-kpi-card">
+    <span class="dashboard-kpi-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.7-.6-1.7-1-3-1-1.7 0-3 .8-3 2s1.3 2 3 2 3 .8 3 2-1.3 2-3 2c-1.3 0-2.3-.4-3-1"/><path d="M12 6v12"/></svg>Total Value</span>
+    <div class="dashboard-kpi-row">
+      <strong class="dashboard-kpi-value" data-kpi="value">0.00</strong>
+      <span class="dashboard-kpi-spark" data-spark="value"></span>
+    </div>
+    <span class="dashboard-kpi-delta" data-delta="value"></span>
+  </article>
+  <article class="dashboard-kpi-card">
+    <span class="dashboard-kpi-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>Total Dispatch Count</span>
+    <div class="dashboard-kpi-row">
+      <strong class="dashboard-kpi-value" data-kpi="dispatch">0</strong>
+      <span class="dashboard-kpi-spark" data-spark="dispatch"></span>
+    </div>
+    <span class="dashboard-kpi-delta" data-delta="dispatch"></span>
+  </article>
+</section>
+
+<section class="dashboard-chart-row">
+  <article class="dashboard-chart-card">
+    <span class="dashboard-chart-kicker">Actual Feed Dispatch</span>
+    <h3>Tonnage by Farm Type</h3>
+    <div class="dashboard-donut-legend">
+      <div class="dashboard-legend-row"><i style="--legend-color:#f97316"></i><span>Grower</span></div>
+      <div class="dashboard-legend-row"><i style="--legend-color:#facc15"></i><span>Layer</span></div>
+    </div>
+    <div class="dashboard-donut-layout">
+      <div class="dashboard-donut" data-donut-chart>
+        <div class="dashboard-donut-hole"><strong data-donut-total>0</strong><span>Total Ton</span></div>
+      </div>
+    </div>
+  </article>
+  <article class="dashboard-chart-card dashboard-combo-card">
+    <span class="dashboard-chart-kicker">Actual Feed Dispatch</span>
+    <h3>Item-wise Bags &amp; Tonnage</h3>
+    <div class="combo-legend"><span><i class="combo-dot bags"></i> Bags</span><span><i class="combo-dot ton"></i> Ton</span></div>
+    <div class="dashboard-combo-chart" data-combo-chart></div>
+  </article>
+</section>
+
+<section class="chicks-dashboard-view" data-chicks-view hidden>
+  <div class="chicks-left-column">
+    <article class="chicks-main-kpi">
+    <span class="chicks-kpi-label">TOTAL CHICKS DISTRIBUTED</span>
+    <div class="dashboard-kpi-row">
+      <strong data-chicks-total>0</strong>
+      <span class="dashboard-kpi-spark" data-spark="chicks"></span>
+    </div>
+    <span class="dashboard-kpi-delta" data-delta="chicks"></span>
+    </article>
+    <article class="chicks-distribution-card">
+      <span class="dashboard-chart-kicker">Actual Chicks Distribution</span>
+      <h3>Chicks Count by Destination</h3>
+      <div class="chicks-donut-layout">
+        <div class="chicks-donut" data-chicks-donut>
+          <div class="chicks-donut-hole"><strong data-chicks-donut-total>0</strong><span>Total</span></div>
+        </div>
+        <div class="chicks-distribution-legend">
+          <div><i style="--c:#2563eb"></i><span>Pannala</span></div>
+          <div><i style="--c:#16a34a"></i><span>Kotadeniyawa</span></div>
+          <div><i style="--c:#f59e0b"></i><span>Weerapokuna</span></div>
+          <div><i style="--c:#8b5cf6"></i><span>Epaladeniya</span></div>
+          <div><i style="--c:#ec4899"></i><span>Buyback</span></div>
+          <div><i style="--c:#f97316"></i><span>Sale</span></div>
+          <div><i style="--c:#64748b"></i><span>Culls Chicks Sale</span></div>
+        </div>
+      </div>
+    </article>
+  </div>
+  <div class="chicks-right-column">
+    <article class="chicks-day-chart-card">
+    <span class="dashboard-chart-kicker">Actual Chicks Distribution</span>
+    <h3>Day-wise Chicks Distribution</h3>
+    <div class="chicks-day-chart" data-chicks-day-chart></div>
+    <div class="chicks-day-legend">
+      <span><i style="--c:#2563eb"></i>Pannala</span>
+      <span><i style="--c:#16a34a"></i>Kotadeniyawa</span>
+      <span><i style="--c:#f59e0b"></i>Weerapokuna</span>
+      <span><i style="--c:#8b5cf6"></i>Epaladeniya</span>
+      <span><i style="--c:#ec4899"></i>Buyback</span>
+      <span><i style="--c:#f97316"></i>Sale</span>
+      <span><i style="--c:#64748b"></i>Culls Chicks Sale</span>
+    </div>
+    </article>
+  </div>
+</section>
+
+<section class="parents-dashboard-view" data-parents-view hidden>
+  <article class="parents-kpi-card">
+    <span class="parents-kpi-label">Ps Femal Chicks</span>
+    <strong data-parent-kpi="quantity">0</strong>
+  </article>
+  <article class="parents-kpi-card">
+    <span class="parents-kpi-label">Ps Femal FOC (4%)</span>
+    <strong data-parent-kpi="foc4">0</strong>
+  </article>
+  <article class="parents-kpi-card">
+    <span class="parents-kpi-label">Ps Femal Total</span>
+    <strong data-parent-kpi="total">0</strong>
+  </article>
+  <article class="parents-kpi-card">
+    <span class="parents-kpi-label">Ps Male FOC (14%)</span>
+    <strong data-parent-kpi="foc14">0</strong>
+  </article>
+  <article class="parents-month-chart-card">
+    <span class="dashboard-chart-kicker">Actual Chick Placement</span>
+    <h3>Month-wise Female Chicks Placement</h3>
+    <div class="parents-chart-legend"><span><i class="parents-dot quantity"></i>Quantity</span><span><i class="parents-dot foc4"></i>FOC (4%)</span></div>
+    <div class="parents-month-chart" data-parents-month-chart></div>
+  </article>
+  <article class="parents-month-chart-card parents-foc14-chart-card">
+    <span class="dashboard-chart-kicker">Actual Chick Placement</span>
+    <h3>Month-wise Total Female Chicks vs Male Chicks</h3>
+    <div class="parents-chart-legend"><span><i class="parents-dot total"></i>Total Female</span><span><i class="parents-dot foc14"></i>Male Chicks</span></div>
+    <div class="parents-month-chart" data-parents-foc14-chart></div>
+  </article>
+</section>
+</body>

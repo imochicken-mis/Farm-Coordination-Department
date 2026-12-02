@@ -1,0 +1,55 @@
+<p class="page-note">Enter the chick count for each place of a hatch date. The cage number is optional (for example Cage 07 - 50000).<br>To add another cage to the same date, save again with the same hatch date: it is added to that date.</p>
+
+<form class="card entry-form top-accent" id="cf-form" novalidate>
+  <div class="section-head">
+    <h2 class="form-section">Hatch Date</h2>
+    <span class="cf-grand">Total chicks <strong class="cf-grand-value">0</strong></span>
+  </div>
+  <div class="form-grid cols-4">
+    <div class="field">
+      <label for="hatchDate">Hatch Date <span class="req">*</span></label>
+      <input type="date" id="hatchDate" name="hatchDate">
+    </div>
+    <div class="field">
+      <label for="hatchNo">Hatch No <span class="req">*</span></label>
+      <input type="text" id="hatchNo" name="hatchNo" autocomplete="off">
+    </div>
+    <div class="field cf-forecast">
+      <label for="forecastQty">Forecast</label>
+      <div class="cf-fc-row"><input type="text" inputmode="decimal" id="forecastQty" name="forecastQty" autocomplete="off" placeholder="0.00"><span class="cf-forecast-hint">/ 0.00</span></div>
+      <div class="cf-fc-bar" aria-hidden="true"><i></i></div>
+      <span class="cf-fc-note"></span>
+    </div>
+  </div>
+
+  <h2 class="form-section">Distribution</h2>
+  <!-- the groups and one block per place are built by js/chick-forecast.js from pages/chick-forecast.json -->
+  <div class="dist-groups"></div>
+
+  <div class="form-actions">
+    <span class="form-status"></span>
+    <button type="button" class="btn btn-secondary clear-btn" id="cf-reset">Clear</button>
+    <button type="submit" class="btn btn-save">Save Forecast</button>
+  </div>
+</form>
+
+<section class="saved-table-card list-section">
+  <div class="section-head">
+    <h2 class="form-section">Chicks Distribution Forecast</h2>
+    <div class="list-tools">
+      <label for="cf-month">Month</label>
+      <input type="month" id="cf-month" class="month-filter">
+      <label for="cf-week">Week</label>
+      <select id="cf-week" class="week-filter"></select>
+      <button type="button" class="btn btn-secondary all-months-btn">All</button>
+      <button type="button" class="btn btn-secondary refresh-btn">Refresh</button>
+    </div>
+  </div>
+  <div class="table-wrap saved-table-wrap">
+    <table class="data saved-table">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="last-empty saved-empty"></p>
+</section>

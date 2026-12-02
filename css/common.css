@@ -1,0 +1,217 @@
+/* Common styles shared by every page (inputs, buttons, forms, tables) */
+
+:root {
+  --input-h: 40px;
+  --input-border: var(--n-c9d3cc);
+  --input-radius: 10px;
+  --input-focus: var(--accent);
+  --input-disabled-bg: var(--n-eef1ee);
+  --danger: #c0392b;
+}
+
+/* Labels & field wrapper */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label,
+label.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--n-3b4a41);
+}
+.field .hint { font-size: 12px; color: var(--n-6b7a71); }
+.field .error { font-size: 12px; color: var(--danger); }
+
+/* All inputs look the same */
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="month"],
+input[type="email"],
+input[type="tel"],
+input[type="password"],
+input[type="search"],
+select,
+textarea {
+  width: 100%;
+  height: var(--input-h);
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--input-border);
+  border-radius: var(--input-radius);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+textarea { height: auto; min-height: 90px; padding: 10px 12px; resize: vertical; }
+
+input::placeholder, textarea::placeholder { color: var(--n-9aa79f); }
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--input-focus);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .18);
+}
+
+input:disabled, select:disabled, textarea:disabled,
+input[readonly] {
+  background: var(--input-disabled-bg);
+  color: var(--n-6b7a71);
+  cursor: not-allowed;
+}
+
+input.invalid, select.invalid, textarea.invalid { border-color: var(--danger); }
+input.invalid:focus { box-shadow: 0 0 0 3px rgba(192, 57, 43, .18); }
+
+/* Confirm box (centered popup) */
+dialog.confirm-box {
+  border: 0;
+  border-radius: 12px;
+  padding: 24px;
+  width: min(360px, calc(100vw - 32px));
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
+  color: var(--text);
+  margin: auto;
+}
+dialog.confirm-box::backdrop {
+  background: rgba(15, 30, 22, .35);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.confirm-msg { font-size: 16px; font-weight: 500; line-height: 1.4; margin-bottom: 20px; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+dialog.preview-box { width: min(460px, calc(100vw - 32px)); }
+.preview-title { font-size: 17px; font-weight: 600; margin-bottom: 14px; }
+.preview-list {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 0;
+  margin-bottom: 20px;
+  border: 1px solid var(--n-e5ebe7);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 14px;
+}
+.preview-list dt, .preview-list dd { padding: 9px 12px; border-bottom: 1px solid var(--n-eef2ef); }
+.preview-list dt { background: var(--n-f3f6f4); color: var(--n-5b6a61); font-weight: 600; }
+.preview-list dd { margin: 0; word-break: break-word; }
+.preview-list dt:last-of-type, .preview-list dd:last-of-type { border-bottom: 0; }
+
+.btn.btn-save { color: var(--accent-ink); background: var(--accent-soft); }
+.btn.btn-save:hover { background: var(--accent-soft-hover); filter: none; }
+.field .req { color: var(--danger); }
+.form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.form-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.form-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 1000px) {
+  .form-grid.cols-5 { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 800px) {
+  .form-grid.cols-3, .form-grid.cols-4, .form-grid.cols-5 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) {
+  .form-grid.cols-3, .form-grid.cols-4, .form-grid.cols-5 { grid-template-columns: 1fr; }
+}
+
+/* Form grid */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* Buttons */
+.btn {
+  height: var(--input-h);
+  padding: 0 18px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--input-focus);
+  border: 0;
+  border-radius: var(--input-radius);
+  cursor: pointer;
+  transition: filter .15s, transform .05s;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(var(--accent-rgb), .3); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-secondary { color: var(--text); background: var(--n-e4eae6); }
+.btn-danger { background: var(--danger); }
+
+/* Card & table */
+.card {
+  background: #fff;
+  border: 1px solid var(--n-e1e6e2);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.table-wrap { overflow-x: auto; }
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+table.data th, table.data td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--n-e8ece9);
+  white-space: nowrap;
+}
+table.data th { background: var(--n-f1f5f2); font-weight: 600; color: var(--n-3b4a41); }
+table.data td input, table.data td select { height: 34px; }
+
+/* Toast (pop-up message) */
+#toast-host {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 22px 12px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
+  opacity: 0;
+  transform: translateY(-18px);
+  transition: opacity .3s, transform .3s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast-success { background: #2f7d4f; }
+.toast-error { background: #c0392b; }
+.toast-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+  font-weight: 700;
+  background: #fff;
+  border-radius: 50%;
+}
+.toast-success .toast-icon { color: #2f7d4f; }
+.toast-error .toast-icon { color: #c0392b; }
+
+.toast-warning { background: #b7791f; }
+.toast-warning .toast-icon { color: #b7791f; }
+
+/* a long preview (many items) scrolls inside the popup */
+dialog.preview-box { max-height: 90vh; overflow: auto; }

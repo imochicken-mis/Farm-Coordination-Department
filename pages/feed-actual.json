@@ -1,0 +1,187 @@
+{
+  "sheetTab": "Feed GRN",
+  "sheetUrlKey": "feedGRN",
+  "storageKey": "feedActualEntries.v1",
+  "savedTable": {
+    "columns": [
+      [
+        "deliveryDate",
+        "Expected Delivery Date",
+        "date"
+      ],
+      [
+        "farmName",
+        "Farm Location",
+        "text"
+      ],
+      [
+        "orderNo",
+        "Order No",
+        "text"
+      ],
+      [
+        "poNo",
+        "PO No",
+        "text"
+      ],
+      [
+        "poDate",
+        "PO Date",
+        "date"
+      ],
+      [
+        "grnNo",
+        "GRN No",
+        "text"
+      ],
+      [
+        "grnDate",
+        "GRN Date",
+        "date"
+      ],
+      [
+        "totalTonnage",
+        "Ton",
+        "number",
+        true
+      ],
+      [
+        "cumTonnage",
+        "cum. Tonnage",
+        "number"
+      ],
+      [
+        "value",
+        "Value",
+        "money",
+        true
+      ],
+      [
+        "chequeNo",
+        "Cheque No",
+        "text"
+      ],
+      [
+        "cicInvNo",
+        "CIC Inv No",
+        "text"
+      ]
+    ],
+    "serial": true,
+    "monthField": "grnDate",
+    "dateOrder": "asc",
+    "fromSheet": true,
+    "empty": "No data found in the Feed GRN tab yet.",
+    "emptyMonth": "No data in this month.",
+    "emptyWeek": "No data in this week.",
+    "headColor": "#4B5563",
+    "alwaysShow": true,
+    "noVerticalLines": false,
+    "cumulative": [
+      {
+        "key": "cumTonnage",
+        "from": "totalTonnage"
+      }
+    ],
+    "align": {
+      "deliveryDate": "center",
+      "farmName": "center",
+      "orderNo": "center",
+      "poDate": "center",
+      "grnDate": "center",
+      "chequeNo": "center",
+      "no": "left",
+      "*": "left"
+    }
+  },
+  "pivot": {
+    "sheetTab": "Master Items",
+    "sheetUrlKey": "feedOrder",
+    "before": [
+      [
+        "deliveryDate",
+        "Expected Delivery Date",
+        "date"
+      ],
+      [
+        "farmName",
+        "Farm Name",
+        "text"
+      ],
+      [
+        "orderNo",
+        "Order No",
+        "text"
+      ],
+      [
+        "poNo",
+        "PO No",
+        "text"
+      ],
+      [
+        "poDate",
+        "PO Date",
+        "date"
+      ],
+      [
+        "grnNo",
+        "GRN No",
+        "text"
+      ],
+      [
+        "grnDate",
+        "GRN Date",
+        "date"
+      ]
+    ],
+    "after": [
+      [
+        "totalTonnage",
+        "Ton",
+        "number",
+        true
+      ],
+      [
+        "cumTonnage",
+        "Total Tonnage",
+        "number"
+      ],
+      [
+        "value",
+        "Value",
+        "money",
+        true
+      ],
+      [
+        "chequeNo",
+        "Cheque No",
+        "text"
+      ],
+      [
+        "cicInvNo",
+        "CIC Inv No",
+        "text"
+      ]
+    ],
+    "colors": {
+      "2924CB": "#FFFF00",
+      "2926CB": "#FFFF00",
+      "2922CB": "#FFFF00",
+      "2924RS": "#86C8E8",
+      "2926RS": "#86C8E8",
+      "2922RS": "#86C8E8",
+      "2920RS": "#86C8E8",
+      "2922AR": "#FFA81E",
+      "2926AR": "#FFA81E",
+      "2944RS": "#FFA81E",
+      "2944CB": "#6CC04A",
+      "2670NC": "#F4A582",
+      "6044AR": "#F4A582",
+      "6048RS": "#F4A582",
+      "6044RS": "#F4A582",
+      "6052RS": "#F4A582",
+      "6046RS": "#F4A582",
+      "6046AR": "#F4A582"
+    }
+  }
+}

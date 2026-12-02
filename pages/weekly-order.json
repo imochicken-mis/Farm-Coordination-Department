@@ -1,0 +1,55 @@
+{
+  "sheetTab": "Feed Order Sheet",
+  "sheetUrlKey": "feedOrder",
+  "columns": [
+    [
+      "orderNo",
+      "Order No",
+      "text",
+      "center"
+    ],
+    [
+      "deliveryDate",
+      "Expected Delivery Date",
+      "date",
+      "center"
+    ],
+    [
+      "farmName",
+      "Farm Location",
+      "text",
+      "center"
+    ],
+    [
+      "itemCode",
+      "ITEM Code",
+      "text",
+      "center"
+    ],
+    [
+      "itemName",
+      "ITEM Name",
+      "text",
+      "left"
+    ],
+    [
+      "bagQty",
+      "QUANTITY (BAGS)",
+      "number",
+      "left"
+    ],
+    [
+      "tonnage",
+      "TONNAGE",
+      "number",
+      "left"
+    ],
+    [
+      "remarks",
+      "REMARKS",
+      "text",
+      "left"
+    ]
+  ],
+  "headColor": "#4B5563"
+}

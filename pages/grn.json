@@ -1,0 +1,177 @@
+{
+  "sheetTab": "Feed GRN",
+  "sheetUrlKey": "feedGRN",
+  "storageKey": "grnEntries.v1",
+  "focus": "orderNo",
+  "requireTabSupport": true,
+  "required": [
+    "orderNo",
+    "grnNo",
+    "grnDate"
+  ],
+  "fields": [
+    [
+      "grnNo",
+      "GRN No"
+    ],
+    [
+      "grnDate",
+      "GRN Date"
+    ],
+    [
+      "orderNo",
+      "Order No"
+    ],
+    [
+      "deliveryDate",
+      "Expected Delivery Date"
+    ],
+    [
+      "farmName",
+      "Farm Location"
+    ],
+    [
+      "chequeNo",
+      "Cheque No"
+    ],
+    [
+      "cicInvNo",
+      "CIC Inv No"
+    ]
+  ],
+  "lookup": {
+    "by": "orderNo",
+    "sheetUrlKey": "feedOrder",
+    "lockFilled": true,
+    "lockMessage": "These details were loaded automatically. Click Edit to change Bag Qty; Tonnage is calculated automatically.",
+    "sources": [
+      {
+        "sheetTab": "Feed Order Sheet",
+        "fill": {
+          "deliveryDate": "deliveryDate",
+          "farmName": "farmName"
+        },
+        "items": {
+          "itemCode": "itemCode",
+          "itemName": "itemName",
+          "bagQty": "bagQty",
+          "tonnage": "tonnage"
+        }
+      },
+      {
+        "sheetTab": "Feed PO",
+        "label": "Purchase Order",
+        "matchBy": "itemCode",
+        "fill": {},
+        "items": {
+          "poNo": "poNo",
+          "poDate": "poDate",
+          "value": "amount"
+        }
+      }
+    ]
+  },
+  "savedTable": {
+    "columns": [
+      [
+        "grnNo",
+        "GRN No",
+        "text"
+      ],
+      [
+        "grnDate",
+        "GRN Date",
+        "date"
+      ],
+      [
+        "orderNo",
+        "Order No",
+        "text"
+      ],
+      [
+        "farmName",
+        "Farm Location",
+        "text"
+      ],
+      [
+        "poNo",
+        "PO No",
+        "text"
+      ],
+      [
+        "itemCode",
+        "Item Code",
+        "text"
+      ],
+      [
+        "itemName",
+        "Item Name",
+        "text"
+      ],
+      [
+        "bagQty",
+        "Bag Qty",
+        "number",
+        true
+      ],
+      [
+        "tonnage",
+        "Tonnage",
+        "number",
+        true
+      ],
+      [
+        "value",
+        "Value",
+        "money",
+        true
+      ],
+      [
+        "chequeNo",
+        "Cheque No",
+        "text"
+      ],
+      [
+        "cicInvNo",
+        "CIC Inv No",
+        "text"
+      ]
+    ],
+    "serial": true,
+    "monthField": "grnDate",
+    "dateOrder": "asc",
+    "fromSheet": true,
+    "empty": "No GRNs found in the Google Sheet yet.",
+    "emptyMonth": "No GRNs in this month.",
+    "emptyWeek": "No GRNs in this week.",
+    "merge": {
+      "by": "grnNo",
+      "columns": [
+        "grnNo",
+        "grnDate",
+        "orderNo",
+        "farmName",
+        "chequeNo",
+        "cicInvNo"
+      ]
+    }
+  },
+  "items": {
+    "multiply": {
+      "a": "bagQty",
+      "factor": 0.05,
+      "to": "tonnage",
+      "digits": 3
+    },
+    "editableLoaded": ["bagQty"],
+    "required": [
+      "itemName",
+      "poNo"
+    ],
+    "focusAfterLoad": "itemName",
+    "labels": {
+      "poNo": "PO No",
+      "poDate": "PO Date"
+    }
+  }
+}

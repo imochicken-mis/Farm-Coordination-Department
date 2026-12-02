@@ -1,0 +1,182 @@
+/* Chicks Distribution Actual page: the entry table looks like the Excel sheet */
+
+.act-head { margin-top: 22px; }
+.act-hint { margin: 10px 0 0; min-height: 18px; font-size: 13px; color: var(--n-6b7a71); }
+.act-hint.err { color: var(--danger, #c0392b); }
+
+.act-wrap {
+  --act-line: #5b6560;
+  --act-blue: #00b0f0;
+  --act-green: #66f09a;
+  --act-yellow: #ffff00;
+  --act-pink: #da70d6;
+  --act-ink: #111;
+  overflow-x: auto;
+  margin-top: 6px;
+}
+.act-table { width: 100%; min-width: 1120px; border-collapse: collapse; font-size: 13px; }
+.act-table th, .act-table td { border: 1px solid var(--act-line); padding: 0; }
+
+/* title bar */
+.act-table th.act-title {
+  padding: 8px 10px;
+  font-size: 20px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  background: #14501e;
+}
+
+/* coloured headers */
+.act-table th { padding: 8px 6px; font-weight: 700; text-align: center; text-transform: uppercase; color: var(--act-ink); }
+.act-table th.act-h-blue { background: var(--act-blue); }
+.act-table th.act-h-green { background: var(--act-green); }
+.act-table th.act-h-yellow { background: var(--act-yellow); }
+.act-table th.act-red { color: #e60000; }
+
+/* row under the headers: Hatch Date + cage numbers */
+.act-table thead .act-date { padding: 7px 6px; text-align: center; font-weight: 600; }
+.act-table thead .act-cage { padding: 7px 6px; text-align: center; font-weight: 600; text-transform: uppercase; }
+.act-table thead tr:last-child td { height: 32px; }
+
+/* the lines */
+.act-table tbody td input {
+  display: block;
+  width: 100%;
+  min-width: 78px;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: right;
+}
+.act-table tbody td input[data-key="chicksCode"] { min-width: 130px; text-align: left; }
+.act-table tbody td input:focus { outline: 2px solid var(--accent, #2f7d4f); outline-offset: -2px; background: rgba(102, 240, 154, .15); }
+.act-table tbody td input.invalid { outline: 2px solid #c0392b; outline-offset: -2px; }
+.act-table input.act-red { color: #e60000; font-weight: 600; }
+.act-table tbody tr.mismatch input[data-key="quantity"] { background: #fff3c4; }
+
+/* pink Forecast row */
+.act-table tfoot td { padding: 8px 8px; font-weight: 700; text-align: right; background: var(--act-pink); color: #2a0a28; }
+.act-table tfoot td.act-f-label { text-align: left; }
+.act-table tfoot td.act-f-yellow { background: var(--act-yellow); color: #111; }
+.act-table tfoot td.act-blank { background: transparent; }
+
+/* the first column (Hatch Date) and the Total Sale column of the lines are empty cells */
+.act-table .act-blank { min-width: 90px; }
+
+/* the remove button column sits outside the grid */
+.act-table th.act-x, .act-table td.act-x { border: 0; background: transparent; padding: 0 0 0 6px; width: 34px; }
+
+/* dark mode: the grid keeps the sheet colours, only the lines get lighter */
+:root[data-theme="dark"] .act-hint { color: #9fb2a7; }
+:root[data-theme="dark"] .act-wrap { --act-line: #8a9690; }
+:root[data-theme="dark"] .act-table input.act-red { color: #ff6b6b; }
+:root[data-theme="dark"] .act-table tbody tr.mismatch input[data-key="quantity"] { background: #3a3116; }
+:root[data-theme="dark"] .act-table tbody td input:focus { background: rgba(102, 240, 154, .12); }
+/* ===== Use the web app colours (follows the green / blue colour scheme and dark mode) ===== */
+.act-wrap {
+  --act-line: var(--n-cdd6d0);
+  --act-blue: var(--accent-deep);
+  --act-green: var(--accent);
+  --act-yellow: var(--accent-bright);
+  --act-pink: var(--n-e4ede7);
+  --act-ink: #fff;
+}
+.act-table th.act-title { background: var(--accent-deep); }
+.act-table th.act-red { color: #fff; }
+.act-table input.act-red { color: inherit; }
+
+/* Hatch Date + cage numbers row */
+.act-table thead tr:last-child td { background: var(--accent-tint); color: var(--accent-ink); }
+
+/* line hover (same as the saved table) */
+.act-table tbody tr:hover td { background: var(--accent-tint); }
+.act-table tbody tr:hover td.act-x { background: transparent; }
+
+/* Forecast row (same as the total row of the saved table) */
+.act-table tfoot td { background: var(--n-e4ede7); color: var(--n-1c2b22); border-top: 2px solid var(--accent-deep); }
+.act-table tfoot td.act-f-yellow { background: var(--accent); color: #fff; }
+.act-table tfoot td.act-blank { background: transparent; }
+
+/* dark mode */
+:root[data-theme="dark"] .act-wrap {
+  --act-line: #2b353b;
+  --act-blue: var(--dk-head);
+  --act-green: var(--accent);
+  --act-yellow: var(--accent-bright);
+}
+:root[data-theme="dark"] .act-table th.act-title { background: var(--dk-head); }
+:root[data-theme="dark"] .act-table thead tr:last-child td { background: #20292e; color: var(--dk-text); }
+:root[data-theme="dark"] .act-table tbody tr:hover td { background: var(--dk-hover); }
+:root[data-theme="dark"] .act-table tbody tr:hover td.act-x { background: transparent; }
+:root[data-theme="dark"] .act-table tfoot td { background: var(--dk-foot); color: var(--n-e5ebe7); border-top-color: var(--accent-bright); }
+:root[data-theme="dark"] .act-table tfoot td.act-f-yellow { background: var(--accent); color: #fff; }
+:root[data-theme="dark"] .act-table tfoot td.act-blank { background: transparent; }
+:root[data-theme="dark"] .act-table input.act-red { color: inherit; }
+/* hide the title bar */
+.act-table thead tr:first-child { display: none; }
+/* lighter headings */
+.act-wrap {
+  --act-blue: var(--accent);
+  --act-green: var(--accent-bright);
+  --act-yellow: var(--accent-bright);
+}
+:root[data-theme="dark"] .act-wrap {
+  --act-blue: var(--accent);
+  --act-green: var(--accent-bright);
+  --act-yellow: var(--accent-bright);
+}
+/* Hatch Date: one merged cell over all the lines */
+.act-table td.act-date-merge {
+  min-width: 90px;
+  padding: 0 10px;
+  text-align: center;
+  vertical-align: middle;
+  font-weight: 600;
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+}
+.act-table tbody tr:hover td.act-date-merge { background: var(--accent-tint); }
+:root[data-theme="dark"] .act-table td.act-date-merge { background: #20292e; color: var(--dk-text); }
+:root[data-theme="dark"] .act-table tbody tr:hover td.act-date-merge { background: #20292e; }
+/* the automatic Quantity looks like a normal number */
+.act-table tbody td input[data-key="quantity"]::placeholder { color: inherit; opacity: 1; }
+/* Quantity is calculated: no typing, no focus box */
+.act-table tbody td input[data-key="quantity"] { cursor: default; }
+.act-table tbody td input[data-key="quantity"]:focus { outline: none; background: transparent; }
+/* Total Sale of a line (Sale + Culls Chicks Sale) */
+.act-table tbody td.act-total { min-width: 90px; padding: 0 10px; text-align: right; font-weight: 600; }
+/* Total Sale of a line looks exactly like the other numbers */
+.act-table tbody td.act-total {
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+}
+.act-table input.act-red { font-weight: 400; }
+/* more than the forecast (or not forecast at all): red */
+.act-table tfoot td.act-over { color: var(--danger, #c0392b); }
+.act-table tfoot td.act-f-yellow.act-over { background: #fff; color: var(--danger, #c0392b); }
+:root[data-theme="dark"] .act-table tfoot td.act-over { color: #ff6b6b; }
+:root[data-theme="dark"] .act-table tfoot td.act-f-yellow.act-over { background: var(--dk-foot); color: #ff6b6b; }
+/* all table data right aligned (headings stay centered) */
+.act-table tbody td input[data-key="chicksCode"] { text-align: right; }
+.act-table thead .act-cage,
+.act-table thead tr:last-child td { text-align: right; padding: 7px 8px; }
+.act-table td.act-date-merge { text-align: right; padding: 0 8px; }
+/* every number / text in the table ends at exactly the same right edge */
+.act-wrap { --act-pad: 12px; }
+.act-table tbody td input { padding: 0 var(--act-pad); }
+.act-table tbody td.act-total,
+.act-table td.act-date-merge { padding: 0 var(--act-pad); }
+.act-table thead tr:last-child td { padding: 7px var(--act-pad); }
+.act-table tfoot td { padding: 8px var(--act-pad); }
+
+/* no up/down arrows inside the number boxes (they push the numbers to the left) */
+.act-table input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.act-table input[type="number"]::-webkit-outer-spin-button,
+.act-table input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

@@ -1,0 +1,130 @@
+{
+  "sheetTab": "Feed PO",
+  "sheetUrlKey": "feedPO",
+  "storageKey": "purchaseOrderEntries.v1",
+  "focus": "poNo",
+  "required": [
+    "poNo",
+    "poDate",
+    "supplier"
+  ],
+  "fields": [
+    [
+      "poNo",
+      "Po No"
+    ],
+    [
+      "poDate",
+      "Po Date"
+    ],
+    [
+      "orderNo",
+      "Order No"
+    ],
+    [
+      "supplier",
+      "Suppliers"
+    ]
+  ],
+  "lookup": {
+    "by": "orderNo",
+    "sheetTab": "Feed Order Sheet",
+    "sheetUrlKey": "feedOrder",
+    "fill": {},
+    "toItems": {
+      "itemCode": "itemCode",
+      "itemName": "itemName",
+      "bagQty": "bagQty"
+    },
+    "lockMessage": "These details were loaded automatically from the Feed Order Sheet. To change them, please enter a different Order No."
+  },
+  "requireTabSupport": true,
+  "savedTable": {
+    "columns": [
+      [
+        "poNo",
+        "Po No",
+        "text"
+      ],
+      [
+        "poDate",
+        "Po Date",
+        "date"
+      ],
+      [
+        "orderNo",
+        "Order No",
+        "text"
+      ],
+      [
+        "supplier",
+        "Suppliers",
+        "text"
+      ],
+      [
+        "itemCode",
+        "Item Code",
+        "text"
+      ],
+      [
+        "itemName",
+        "Item Name",
+        "text"
+      ],
+      [
+        "bagQty",
+        "Bag Qty",
+        "number",
+        true
+      ],
+      [
+        "unitPrice",
+        "Unit Price",
+        "money"
+      ],
+      [
+        "amount",
+        "Amount",
+        "money",
+        true
+      ]
+    ],
+    "monthField": "poDate",
+    "fromSheet": true,
+    "empty": "No purchase orders found in the Google Sheet yet.",
+    "serial": true,
+    "emptyMonth": "No purchase orders in this month.",
+    "dateOrder": "asc",
+    "merge": {
+      "by": "poNo",
+      "columns": [
+        "poNo",
+        "poDate",
+        "orderNo",
+        "supplier"
+      ]
+    },
+    "align": {
+      "no": "center",
+      "poNo": "center",
+      "poDate": "center",
+      "orderNo": "center",
+      "supplier": "center",
+      "itemCode": "center",
+      "*": "left"
+    }
+  },
+  "items": {
+    "required": [
+      "itemName",
+      "bagQty",
+      "unitPrice"
+    ],
+    "multiply": {
+      "a": "bagQty",
+      "b": "unitPrice",
+      "to": "amount"
+    },
+    "focusAfterLoad": "unitPrice"
+  }
+}

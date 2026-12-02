@@ -1,0 +1,61 @@
+<section class="kpi-hero">
+  <button type="button" class="kpi-banner-toggle" data-kb-toggle aria-label="Show or hide the sidebar" title="Show / hide sidebar"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <svg class="kpi-hero-waves" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="khWave" x1="0" y1="0" x2="1" y2="0.55">
+        <stop offset="0" stop-color="#f0726b"/>
+        <stop offset="0.45" stop-color="#c8728f"/>
+        <stop offset="1" stop-color="#3da3c4"/>
+      </linearGradient>
+    </defs>
+    <path class="kh-wave" d="M0,0 L580,0 C520,46 440,72 366,132 C306,182 250,204 170,200 L0,200 Z"/>
+    <path class="kh-shade" d="M0,118 C110,86 206,150 306,200 L0,200 Z"/>
+    <path class="kh-edge" d="M580,0 C520,46 440,72 366,132 C306,182 250,204 170,200"/>
+  </svg>
+  <div class="kpi-hero-head">
+    <h2 class="kpi-hero-title">KPI Overview</h2>
+    <p class="kpi-hero-sub">Measuring Our Success &amp; Strategic Goals</p>
+  </div>
+  <div class="kpi-hero-filters">
+    <input type="month" class="kpi-hero-ctl" data-kpi-filter-month aria-label="Select month" title="Select month">
+    <select class="kpi-hero-ctl" data-kpi-filter-status aria-label="Filter by status" title="Filter by status">
+      <option value="all">All KPIs</option>
+      <option value="ok">Achieved</option>
+      <option value="bad">Not Achieved</option>
+    </select>
+  </div>
+</section>
+<section class="kpi-overview-grid" aria-label="Coordination Department KPI overview">
+  <article class="kpi-overview-tile is-loading" data-kpi-open="kpi-1" role="link" tabindex="0" aria-label="Open KPI 1 details">
+    <span class="kpi-overview-number">KPI 01</span>
+    <span class="kpi-overview-freq">Monthly</span>
+    <span class="kpi-overview-badge"><img src="Assets/feed.png" alt=""></span>
+    <h2>Feed Procurement<br>Timeliness (%)</h2>
+    <strong class="kpi-overview-value" data-kpi-overview-value="kpi1">-</strong>
+    <span class="kpi-overview-period" data-kpi-overview-period="kpi1">Loading…</span>
+    <span class="kpi-overview-standard">Standard <b>100%</b></span>
+    <div class="kpi-overview-donut" data-kpi-donut="kpi1"></div>
+  </article>
+  <article class="kpi-overview-tile is-loading" data-kpi-open="kpi-2" role="link" tabindex="0" aria-label="Open KPI 2 details">
+    <span class="kpi-overview-number">KPI 02</span>
+    <span class="kpi-overview-freq"><span>Weekly /<br>Monthly</span></span>
+    <span class="kpi-overview-badge"><img src="Assets/chicks.png" alt=""></span>
+    <h2>Chick Distribution Schedule<br>Compliance (%)</h2>
+    <strong class="kpi-overview-value" data-kpi-overview-value="kpi2">-</strong>
+    <span class="kpi-overview-period" data-kpi-overview-period="kpi2">Loading…</span>
+    <span class="kpi-overview-standard">Standard <b>100%</b></span>
+    <div class="kpi-overview-donut" data-kpi-donut="kpi2"></div>
+  </article>
+  <article class="kpi-overview-tile is-loading" data-kpi-open="kpi-3" role="link" tabindex="0" aria-label="Open KPI 3 details">
+    <span class="kpi-overview-number">KPI 03</span>
+    <span class="kpi-overview-freq">Yearly</span>
+    <span class="kpi-overview-badge"><img src="Assets/parents-bird.png" alt=""></span>
+    <h2>Parent Chick Procurement Plan Compliance (%)</h2>
+    <strong class="kpi-overview-value" data-kpi-overview-value="kpi3">-</strong>
+    <span class="kpi-overview-period" data-kpi-overview-period="kpi3">Loading…</span>
+    <span class="kpi-overview-standard">Standard <b>100%</b></span>
+    <div class="kpi-overview-donut" data-kpi-donut="kpi3"></div>
+  </article>
+</section>
+<p class="kpi-filter-empty" data-kpi-filter-empty hidden>No KPI matches this filter for the selected month.</p>
+</body>

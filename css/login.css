@@ -1,0 +1,154 @@
+/* Login screen: farm photo (bottom-left) + brand text + sign-in card (right). */
+
+/* while the login screen is open the app behind it is hidden */
+.auth-locked .app { visibility: hidden; }
+
+.login-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 24px clamp(24px, 7vw, 120px);
+  overflow: auto;
+  background: linear-gradient(180deg, #fff 0%, #f4f8f5 100%);
+  color: #14213d;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* faded farm photo, bottom-left (save it as Assets/login-farm-bg.jpg) */
+.login-overlay::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 66%;
+  height: 72%;
+  background: url("../Assets/login-farm-bg.jpg") left bottom / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to top, #000 60%, transparent 100%), linear-gradient(to left, transparent 0, #000 38%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to top, #000 60%, transparent 100%), linear-gradient(to left, transparent 0, #000 38%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+/* green curve, bottom-right */
+.login-overlay::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 38%;
+  height: 28%;
+  background: linear-gradient(135deg, #a9d0ae, #6aa575);
+  border-radius: 100% 0 0 0;
+  opacity: .85;
+  pointer-events: none;
+}
+
+/* brand text, top-left */
+.lg-brand { position: absolute; top: clamp(40px, 11vh, 100px); left: clamp(16px, 3vw, 48px); z-index: 1; display: flex; align-items: center; gap: 28px; }
+.lg-brand-logo { width: clamp(70px, 9vw, 150px); height: auto; }
+.lg-brand-text { padding-left: 28px; border-left: 2px solid #2f5d3a; }
+.lg-brand-text h1 { margin: 0; font-size: clamp(26px, 3.2vw, 52px); line-height: 1.15; color: #14532d; }
+.lg-brand-text h1 strong { display: block; font-weight: 700; }
+.lg-brand-text h1 span { display: block; font-weight: 400; color: #1f6b3a; }
+.lg-brand-text p { margin: 14px 0 0; font-size: clamp(12px, 1.05vw, 16px); color: #334155; }
+
+/* sign-in card */
+.login-card { position: relative; z-index: 1; width: clamp(360px, 34vw, 520px); box-sizing: border-box; padding: 32px 40px 28px; background: linear-gradient(0deg, #fff 0%, #f4f8f5 100%); border: 5px solid #fff; border-radius: 40px; box-shadow: 0 0 22px rgba(20, 83, 45, .25), rgba(20, 83, 45, .30) 0 30px 30px -20px; text-align: center; }
+.lg-logo { display: block; width: 86px; height: auto; margin: 0 auto 8px; color: #14532d; }
+.lg-head { margin: 0; font-size: 34px; font-weight: 900; color: #14532d; }
+.lg-sub { margin: 6px 0 26px; font-size: 17px; color: #334155; }
+.lg-field { position: relative; margin-bottom: 16px; text-align: left; }
+.lg-field input[type="text"], .lg-field input[type="password"] { width: 100%; height: 52px; padding: 0 20px 0 54px; border: 0; border-inline: 2px solid transparent; border-radius: 20px; font: inherit; font-size: 16px; color: #14213d; background: #fff; box-shadow: #cfe6d6 0 10px 10px -5px; box-sizing: border-box; }
+.lg-field input::placeholder { color: #aaa; }
+.lg-field input:focus { outline: 0; border-inline: 2px solid #2e9e5b; }
+.lg-pass input { padding-right: 50px !important; }
+.lg-ico { position: absolute; left: 19px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); color: #14532d; fill: currentColor; pointer-events: none; }
+.lg-ico .ln { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.pass-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; padding: 0; display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: #64748b; }
+.pass-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pass-toggle .slash { display: none; }
+.pass-toggle.on .slash { display: block; }
+.lg-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; color: #475569; }
+.lg-check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.lg-forgot { color: #14532d; text-decoration: none; }
+.login-error { min-height: 18px; margin: 0 0 8px; color: #b91c1c; font-size: 13px; text-align: left; }
+.login-btn { width: 100%; height: 52px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 20px; background: linear-gradient(45deg, #14532d 0%, #2e9e5b 100%); color: #fff; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; box-shadow: rgba(20, 83, 45, .45) 0 20px 10px -15px; transition: all .2s ease-in-out; }
+.login-btn:hover { transform: scale(1.03); box-shadow: rgba(20, 83, 45, .45) 0 23px 10px -20px; }
+.login-btn:active { transform: scale(.95); box-shadow: rgba(20, 83, 45, .45) 0 15px 10px -10px; }
+.login-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.login-btn:disabled { opacity: .7; cursor: default; }
+.lg-foot { display: flex; align-items: center; gap: 14px; margin: 26px 0 0; font-size: 15px; color: #334155; }
+.lg-foot::before, .lg-foot::after { content: ""; flex: 1; height: 1px; background: #cbd5d1; }
+.lg-foot2 { margin: 4px 0 0; font-size: 15px; color: #334155; }
+
+/* narrow screens / phones: stack everything */
+@media (max-width: 900px) {
+  .login-overlay { flex-direction: column; justify-content: flex-start; gap: 22px; padding: 28px 18px; }
+  .login-overlay::before { width: 100%; opacity: .5; }
+  .lg-brand { position: static; gap: 16px; }
+  .lg-brand-logo { width: 64px; }
+  .lg-brand-text { padding-left: 16px; }
+  .lg-brand-text h1 { font-size: 22px; }
+  .lg-brand-text p { font-size: 11px; margin-top: 6px; }
+  .login-card { width: 100%; max-width: 440px; padding: 28px 22px 24px; }
+}
+/* user chip at the bottom of the sidebar */
+.sidebar .user-chip {
+  margin-top: auto;               /* pushes it to the bottom */
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+}
+.user-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.user-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.user-meta { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { font-size: 11px; color: var(--sidebar-text); }
+.logout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffb4ab;
+  background: rgba(255, 120, 110, .15);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.logout-btn:hover { background: rgba(255, 120, 110, .28); }
+
+/* icon-only sidebar (collapsed on desktop, default on phones) */
+.app.collapsed .user-meta,
+.app.collapsed .logout-text { display: none; }
+.app.collapsed .sidebar .user-chip { align-items: center; padding: 14px 8px; }
+.app.collapsed .user-info { justify-content: center; }
+@media (max-width: 700px) {
+  .user-meta, .logout-text { display: none; }
+  .sidebar .user-chip { align-items: center; padding: 14px 8px; }
+  .user-info { justify-content: center; }
+  .app.collapsed .user-meta,
+  .app.collapsed .logout-text { display: revert; }
+  .app.collapsed .sidebar .user-chip { align-items: stretch; padding: 14px 12px; }
+  .app.collapsed .user-info { justify-content: flex-start; }
+}

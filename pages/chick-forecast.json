@@ -1,0 +1,150 @@
+{
+  "sheetTab": "C.Dist.Forecast",
+  "sheetUrlKey": "feedOrder",
+  "storageKey": "chickForecastEntries.v1",
+  "focus": "hatchDate",
+  "requireTabSupport": true,
+  "required": [
+    "hatchNo",
+    "hatchDate"
+  ],
+  "fields": [
+    [
+      "hatchDate",
+      "Hatch Date"
+    ],
+    [
+      "hatchNo",
+      "Hatch No"
+    ],
+    [
+      "pannala",
+      "Pannala"
+    ],
+    [
+      "kotadeniyawa",
+      "Kotadeniyawa"
+    ],
+    [
+      "epaladeniya",
+      "Epaladeniya"
+    ],
+    [
+      "weerapokuna",
+      "Weerapokuna"
+    ],
+    [
+      "buyback",
+      "Buyback"
+    ],
+    [
+      "sale",
+      "Sale"
+    ],
+    [
+      "total",
+      "Total"
+    ]
+  ],
+  "destinations": [
+    {
+      "key": "pannala",
+      "label": "Pannala",
+      "group": "farm"
+    },
+    {
+      "key": "kotadeniyawa",
+      "label": "Kotadeniyawa",
+      "group": "farm"
+    },
+    {
+      "key": "epaladeniya",
+      "label": "Epaladeniya",
+      "group": "farm"
+    },
+    {
+      "key": "weerapokuna",
+      "label": "Weerapokuna",
+      "group": "farm"
+    },
+    {
+      "key": "buyback",
+      "label": "Buyback",
+      "group": "other"
+    },
+    {
+      "key": "sale",
+      "label": "Sale",
+      "group": "other"
+    }
+  ],
+  "savedTable": {
+    "columns": [
+      [
+        "hatchDate",
+        "Hatch Date",
+        "date"
+      ],
+      [
+        "hatchNo",
+        "Hatch No",
+        "text"
+      ],
+      [
+        "pannala",
+        "Pannala",
+        "text"
+      ],
+      [
+        "kotadeniyawa",
+        "Kotadeniyawa",
+        "text"
+      ],
+      [
+        "epaladeniya",
+        "Epaladeniya",
+        "text"
+      ],
+      [
+        "weerapokuna",
+        "Weerapokuna",
+        "text"
+      ],
+      [
+        "buyback",
+        "Buyback",
+        "text"
+      ],
+      [
+        "sale",
+        "Sale",
+        "text"
+      ],
+      [
+        "total",
+        "Total",
+        "number",
+        true
+      ]
+    ],
+    "serial": true,
+    "wrapCells": true,
+    "monthField": "hatchDate",
+    "dateOrder": "asc",
+    "fromSheet": true,
+    "empty": "No forecasts found in the Google Sheet yet.",
+    "emptyMonth": "No forecasts in this month.",
+    "emptyWeek": "No forecasts in this week.",
+    "defaultMonth": "all"
+  },
+  "groups": [
+    {
+      "key": "farm",
+      "label": "Farms"
+    },
+    {
+      "key": "other",
+      "label": "Buyback & Sale"
+    }
+  ]
+}

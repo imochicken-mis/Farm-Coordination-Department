@@ -1,0 +1,60 @@
+<p class="page-note">Enter the date and the quantity. FOC (4%), Total and FOC (14%) are calculated from the quantity, and you can type your own values in them.<br>The year is taken from the date.</p>
+
+<form class="card entry-form top-accent" id="pf-form" novalidate>
+  <div class="section-head">
+    <h2 class="form-section">Parents Chick Forecast</h2>
+    <button type="button" class="btn btn-secondary clear-btn" id="pf-reset">Clear</button>
+  </div>
+  <div class="form-grid cols-3">
+    <div class="field">
+      <label for="date">Date <span class="req">*</span></label>
+      <input type="date" id="date" name="date">
+    </div>
+    <div class="field">
+      <label for="year">Year</label>
+      <input type="number" id="year" name="year" min="2000" max="2100" step="1" placeholder="Auto from the date">
+    </div>
+    <div class="field">
+      <label for="quantity">Quantity <span class="req">*</span></label>
+      <input type="number" id="quantity" name="quantity" min="0" step="1" placeholder="0">
+    </div>
+    <div class="field">
+      <label for="foc4">FOC (4%)</label>
+      <input type="number" id="foc4" name="foc4" min="0" step="1" placeholder="Auto">
+    </div>
+    <div class="field">
+      <label for="total">Total</label>
+      <input type="number" id="total" name="total" min="0" step="1" placeholder="Auto">
+    </div>
+    <div class="field">
+      <label for="foc14">FOC (14%)</label>
+      <input type="number" id="foc14" name="foc14" min="0" step="1" placeholder="Auto">
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <span class="form-status"></span>
+    <button type="submit" class="btn btn-save">Save Forecast</button>
+  </div>
+</form>
+
+<section class="saved-table-card list-section">
+  <div class="section-head">
+    <h2 class="form-section">Parents Chick Forecast List</h2>
+    <div class="list-tools">
+      <label for="pf-month">Month</label>
+      <input type="month" id="pf-month" class="month-filter">
+      <label for="pf-week">Week</label>
+      <select id="pf-week" class="week-filter"></select>
+      <button type="button" class="btn btn-secondary all-months-btn">All</button>
+      <button type="button" class="btn btn-secondary refresh-btn">Refresh</button>
+    </div>
+  </div>
+  <div class="table-wrap saved-table-wrap">
+    <table class="data saved-table">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="last-empty saved-empty"></p>
+</section>

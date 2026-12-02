@@ -1,0 +1,65 @@
+{
+  "sheetTab": "C.Dist.Forecast",
+  "sheetUrlKey": "feedOrder",
+  "dateField": "hatchDate",
+  "defaultRange": "all",
+  "headColor": "#4B5563",
+  "emptyText": "No hatches in this period.",
+  "columns": [
+    [
+      "hatchDate",
+      "HATCH DATE",
+      "date",
+      "center"
+    ],
+    [
+      "hatchNo",
+      "HATCH NO",
+      "text",
+      "left"
+    ],
+    [
+      "total",
+      "FORECAST",
+      "number",
+      "left"
+    ],
+    [
+      "pannala",
+      "PANNALA",
+      "qty",
+      "left"
+    ],
+    [
+      "kotadeniyawa",
+      "KOTADENIYAWA",
+      "qty",
+      "left"
+    ],
+    [
+      "epaladeniya",
+      "EPALADENIYA",
+      "qty",
+      "left"
+    ],
+    [
+      "weerapokuna",
+      "WEERAPOKUNA",
+      "qty",
+      "left"
+    ],
+    [
+      "buyback",
+      "BUYBACK",
+      "qty",
+      "left"
+    ],
+    [
+      "sale",
+      "SALE",
+      "qty",
+      "left"
+    ]
+  ],
+  "headTextColor": "#FFFFFF"
+}

@@ -1,0 +1,130 @@
+<section class="kpi-banner" data-kb>
+  <svg class="kpi-banner-waves" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
+    <path class="kb-wave kb-wave-light" d="M0,0 L610,0 C560,70 470,170 330,165 C190,160 110,70 0,100 Z"/>
+    <path class="kb-wave kb-wave-edge" d="M610,0 C560,70 470,170 330,165 C190,160 110,70 0,100"/>
+    <path class="kb-wave kb-wave-dark" d="M0,178 C110,150 210,185 320,212 L340,220 L0,220 Z"/>
+    <path class="kb-wave kb-wave-cyan" d="M1000,0 L690,0 C750,64 850,150 1000,128 Z"/>
+  </svg>
+  <button type="button" class="kpi-banner-toggle" data-kb-toggle aria-label="Show or hide the sidebar" title="Show / hide sidebar"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <span class="kpi-banner-tag" data-kb-tag>KPI 01</span>
+  <div class="kpi-banner-text">
+    <h2><span data-kb-title>Feed Procurement</span> <span class="kb-sub" data-kb-sub>Timeliness (%)</span></h2>
+    <p class="kb-desc" data-kb-desc></p>
+  </div>
+  <div class="kb-formula-card" aria-label="KPI formula">
+    <div class="kb-f-half">
+      <span class="kb-f-title">KPI Formula</span>
+      <div class="kb-f-body">
+        <span class="kb-f-eq">KPI =</span>
+        <span class="kb-f-frac"><span class="kb-f-top" data-kb-top></span><span class="kb-f-bottom" data-kb-bottom></span></span>
+        <span class="kb-f-x">× 100</span>
+      </div>
+    </div>
+    <span class="kb-f-divider"></span>
+    <div class="kb-f-half">
+      <span class="kb-f-title">Actual <em data-kb-ptitle></em></span>
+      <div class="kb-f-body">
+        <span class="kb-f-eq">KPI =</span>
+        <span class="kb-f-frac"><span class="kb-f-top" data-kb-atop>-</span><span class="kb-f-bottom" data-kb-abottom>-</span></span>
+        <span class="kb-f-x">× 100 = <strong data-kb-aresult>-</strong></span>
+      </div>
+    </div>
+  </div>
+  <div class="kpi-banner-actions">
+    <div class="kpi-banner-nav">
+      <a class="kpi-nav" data-kb-prev href="#kpi-overview" aria-label="Previous KPI" title="Previous KPI"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></a>
+      <a class="kpi-nav" data-kb-next href="#kpi-overview" aria-label="Next KPI" title="Next KPI"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></a>
+    </div>
+  <input type="month" class="kpi-banner-month" data-kb-month aria-label="Select month" title="Select month">
+  <a class="kpi-banner-btn" href="#kpi-overview" aria-label="KPI Overview" title="KPI Overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
+  </div>
+</section>
+
+<section class="kd-cards" aria-label="KPI details">
+  <article class="kd-card kd-green" data-kd="status">
+    <span class="kd-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/></svg></span>
+    <div class="kd-body">
+      <span class="kd-label">Achievement Status</span>
+      <strong>-</strong>
+    </div>
+  </article>
+  <article class="kd-card kd-blue" data-kd="value">
+    <span class="kd-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M9.5 20V4M14.5 20v-8M19 20v-6M3 20h18"/></svg></span>
+    <div class="kd-body">
+      <span class="kd-label">KPI Value <span class="kd-sub">(<span data-kd-period>This Month</span>)</span></span>
+      <strong>-</strong>
+    </div>
+  </article>
+  <article class="kd-card kd-orange" data-kd="standard">
+    <span class="kd-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.4"/></svg></span>
+    <div class="kd-body">
+      <span class="kd-label">KPI Standard <span class="kd-sub">(Target)</span></span>
+      <strong>-</strong>
+    </div>
+  </article>
+  <article class="kd-card kd-green" data-kd="variance">
+    <span class="kd-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 17 6-6 4 4 7-7.5"/><path d="M15.5 7.5h5v5"/></svg></span>
+    <div class="kd-body">
+      <span class="kd-label">Variance <span class="kd-sub">(vs Target)</span></span>
+      <strong>-</strong>
+    </div>
+  </article>
+</section>
+<section class="kd-chart-card" data-kd-chart-card hidden>
+  <div class="kd-chart-head">
+    <div>
+      <span class="kd-chart-kicker" data-kd-chart-kicker>Order-wise delivery</span>
+      <h3 data-kd-chart-title>Expected Order vs Actual</h3>
+      <p class="kd-chart-totals" data-kd-chart-totals></p>
+    </div>
+    <div class="kd-chart-legend">
+      <span data-kd-series="exp"><i class="kd-dot kd-dot-ord" data-kd-dot1></i><em data-kd-legend1>Expected Order</em></span>
+      <span data-kd-series="act"><i class="kd-dot kd-dot-act" data-kd-dot2></i><em data-kd-legend2>Actual</em></span>
+    </div>
+  </div>
+  <div class="kd-chart" data-kd-chart></div>
+  <div class="kd-table-box" data-kd-table></div>
+</section>
+<section class="kd-chart-card" data-kd-week-card hidden>
+  <div class="kd-chart-head">
+    <div>
+      <span class="kd-chart-kicker">Weekly trend</span>
+      <h3>KPI Value by Week · <span data-kd-week-month></span></h3>
+    </div>
+    <div class="kd-chart-legend">
+      <span><i class="kd-dot kd-dot-line"></i>KPI Value</span>
+      <span><i class="kd-dot kd-dot-std"></i>Standard 100%</span>
+    </div>
+  </div>
+  <div class="kd-line" data-kd-week-line></div>
+  <div class="kd-table-box" data-kd-week-table></div>
+</section>
+<section class="kd-chart-card" data-kd-line-card hidden>
+  <div class="kd-chart-head">
+    <div>
+      <span class="kd-chart-kicker">Monthly trend</span>
+      <h3>KPI Value by Month · <span data-kd-line-year></span></h3>
+    </div>
+    <div class="kd-chart-legend">
+      <span><i class="kd-dot kd-dot-line"></i>KPI Value</span>
+      <span><i class="kd-dot kd-dot-std"></i>Standard 100%</span>
+    </div>
+  </div>
+  <div class="kd-line" data-kd-line></div>
+  <div class="kd-table-box" data-kd-month-table></div>
+</section>
+<section class="kd-chart-card" data-kd-year-card hidden>
+  <div class="kd-chart-head">
+    <div>
+      <span class="kd-chart-kicker">Yearly trend</span>
+      <h3>KPI Value by Year</h3>
+    </div>
+    <div class="kd-chart-legend">
+      <span><i class="kd-dot kd-dot-line"></i>KPI Value</span>
+      <span><i class="kd-dot kd-dot-std"></i>Standard 100%</span>
+    </div>
+  </div>
+  <div class="kd-line" data-kd-year-line></div>
+  <div class="kd-table-box" data-kd-year-table></div>
+</section>
+</body>

@@ -1,0 +1,112 @@
+{
+  "sheetTab": "Feed Order Sheet",
+  "sheetUrlKey": "feedOrder",
+  "storageKey": "feedOrderEntries.v1",
+  "focus": "orderNo",
+  "required": [
+    "orderNo",
+    "farmName"
+  ],
+  "fields": [
+    [
+      "orderNo",
+      "Order No"
+    ],
+    [
+      "deliveryDate",
+      "Expected Delivery Date"
+    ],
+    [
+      "farmName",
+      "Farm Location"
+    ]
+  ],
+  "itemMaster": {
+    "sheetUrlKey": "feedOrder",
+    "sheetTab": "Master Items",
+    "codeField": "itemCode",
+    "nameField": "itemName"
+  },
+  "savedTable": {
+    "columns": [
+      [
+        "orderNo",
+        "Order No",
+        "text"
+      ],
+      [
+        "deliveryDate",
+        "Expected Delivery Date",
+        "date"
+      ],
+      [
+        "farmName",
+        "Farm Location",
+        "text"
+      ],
+      [
+        "itemCode",
+        "Item Code",
+        "text"
+      ],
+      [
+        "itemName",
+        "Item Name",
+        "text"
+      ],
+      [
+        "bagQty",
+        "Bag Qty",
+        "number",
+        true
+      ],
+      [
+        "tonnage",
+        "Tonnage",
+        "number",
+        true
+      ],
+      [
+        "remarks",
+        "Remarks",
+        "text"
+      ]
+    ],
+    "serial": true,
+    "monthField": "deliveryDate",
+    "fromSheet": true,
+    "empty": "No feed orders found in the Google Sheet yet.",
+    "emptyMonth": "No feed orders in this month.",
+    "emptyWeek": "No feed orders in this week.",
+    "dateOrder": "asc",
+    "merge": {
+      "by": "orderNo",
+      "columns": [
+        "orderNo",
+        "deliveryDate",
+        "farmName"
+      ]
+    },
+    "align": {
+      "no": "center",
+      "orderNo": "center",
+      "deliveryDate": "center",
+      "farmName": "center",
+      "itemCode": "center",
+      "*": "left"
+    }
+  },
+  "items": {
+    "required": [
+      "itemName",
+      "bagQty"
+    ],
+    "multiply": {
+      "a": "bagQty",
+      "factor": 0.05,
+      "to": "tonnage",
+      "digits": 3
+    }
+  },
+  "requireTabSupport": true
+}

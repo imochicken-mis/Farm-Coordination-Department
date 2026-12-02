@@ -1,0 +1,279 @@
+/* Sign in.
+   Users are kept in the "Users" tab of the Google Sheet and checked by the Apps Script
+   (apps-script/google-sheet-script.gs). The browser only receives a session token:
+   - the token is added automatically to every request that goes to the Apps Script
+   - the Apps Script refuses reads and saves without a valid token
+   - tabs the user may not use are hidden in the sidebar
+   Turn it on with AUTH.enabled = true in js/config.js. Steps: docs/login-setup.md */
+
+const Auth = (() => {
+  const KEY = 'farmSession';
+  const MSG_KEY = 'farmLoginMessage';
+  const realFetch = window.fetch.bind(window);
+  const enabled = typeof AUTH !== 'undefined' && AUTH.enabled === true;
+  const waiting = [];
+  // Remember Me: localStorage (stays after closing) or sessionStorage (until the tab closes).
+  // Must be declared BEFORE readSession() runs below: readSession() sets it, and a `let` that comes
+  // later in the file is not usable yet (the error was swallowed, so every refresh asked for a sign in).
+  let remember = true;
+  let session = readSession();
+  let leaving = false;
+
+  function readSession() {
+    for (const store of ['localStorage', 'sessionStorage']) {
+      try {
+        const s = JSON.parse(window[store].getItem(KEY));
+        if (s && s.token && s.expires > Date.now()) { remember = store === 'localStorage'; return s; }
+      } catch (e) { /* ignore */ }
+    }
+    return null;
+  }
+  function saveSession(s) {
+    session = s;
+    try {
+      localStorage.removeItem(KEY);
+      sessionStorage.removeItem(KEY);
+      if (s) (remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(s));
+    } catch (e) { /* ignore */ }
+  }
+
+  const isScriptUrl = url => Object.values(SHEET_URLS).some(u => u && url.startsWith(u));
+
+  // Adds the token to every request that goes to the Apps Script, and notices "auth" errors
+  if (enabled) {
+    window.fetch = function (input, init) {
+      const url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (!session || !isScriptUrl(url)) return realFetch(input, init);
+
+      const method = (init && init.method) || 'GET';
+      if (method === 'POST' && init && typeof init.body === 'string') {
+        try {
+          const d = JSON.parse(init.body);
+          if (!d.token) init = { ...init, body: JSON.stringify({ ...d, token: session.token }) };
+        } catch (e) { /* not json */ }
+      } else if (method === 'GET') {
+        input = url + (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(session.token);
+      }
+      return realFetch(input, init).then(res => {
+        res.clone().json().then(j => { if (j && j.error === 'auth') expired(); }).catch(() => { /* not json */ });
+        return res;
+      });
+    };
+  }
+
+  // ---------- sign in / out ----------
+  async function signIn(username, password) {
+    const url = SHEET_URLS[AUTH.urlKey];
+    if (!url) throw new Error('The Google Sheet link is not set.');
+    let json;
+    try {
+      const res = await realFetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'login', username, password })
+      });
+      json = await res.json();
+    } catch (e) {
+      throw new Error('Could not reach the server. Please check the internet connection.');
+    }
+    if (!json.ok) throw new Error(json.error || 'Sign in failed.');
+    saveSession({ token: json.token, user: json.user, expires: Date.now() + (json.expiresIn || 21600) * 1000 - 60000 });
+  }
+
+  function signOut() {
+    const url = SHEET_URLS[AUTH.urlKey];
+    if (session && url) {
+      realFetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'logout', token: session.token }),
+        keepalive: true
+      }).catch(() => { /* ignore */ });
+    }
+    saveSession(null);
+    location.reload();
+  }
+
+  function expired() {
+    if (leaving) return;
+    leaving = true;
+    try { sessionStorage.setItem(MSG_KEY, 'Your session has ended. Please sign in again.'); } catch (e) { /* ignore */ }
+    saveSession(null);
+    location.reload();
+  }
+
+  // ---------- after sign in: user chip + allowed tabs ----------
+  function allowed(page) {
+    if (page === 'admin') return session.user.role === 'admin'; // the Admin tab is for administrators only
+    const t = session.user.tabs;
+    return t === '*' || (Array.isArray(t) && t.includes(page));
+  }
+
+  function applyUser() {
+    // sidebar: hide the tabs this user may not use
+    document.querySelectorAll('.menu a').forEach(a => {
+      a.style.display = allowed(a.dataset.page) ? '' : 'none';
+    });
+
+    // bottom of the sidebar: name + sign out
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar && !sidebar.querySelector('.user-chip')) {
+      const u = session.user;
+      const chip = document.createElement('div');
+      chip.className = 'user-chip';
+      chip.innerHTML =
+        '<div class="user-info">' +
+          '<span class="user-avatar"></span>' +
+          '<span class="user-meta"><strong class="user-name"></strong></span>' +
+        '</div>' +
+        '<button type="button" class="logout-btn" title="Logout"><span class="logout-ico"><svg aria-hidden="true"><use href="#i-logout"/></svg></span><span class="logout-text">Logout</span></button>';
+      chip.querySelector('.user-avatar').textContent = (u.name || u.username || '?').trim().charAt(0).toUpperCase();
+      chip.querySelector('.user-name').textContent = u.name || u.username;
+      chip.querySelector('.logout-btn').addEventListener('click', async () => {
+        // ask first: only "Yes" signs out
+        if (await confirmBox('Are you sure you want to log out?', { yes: 'Yes, log out', no: 'Cancel' })) signOut();
+      });
+      sidebar.appendChild(chip);
+    }
+
+    // when the session time is over
+    setTimeout(expired, Math.max(1000, session.expires - Date.now()));
+  }
+
+  // ---------- login screen ----------
+  function showLogin() {
+    document.documentElement.classList.add('auth-locked');
+
+    const overlay = document.createElement('div');
+    overlay.className = 'login-overlay';
+    overlay.innerHTML = `
+      <svg class="lg-shapes" viewBox="0 0 1672 941" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <defs>          <linearGradient id="lgNavy" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d3a8e"/><stop offset="1" stop-color="#061e57"/></linearGradient>
+        </defs>
+        <path d="M1050 941C1230 880 1450 838 1672 818V941Z" fill="url(#lgNavy)"/>
+      </svg>
+      <div class="lg-stage">
+        <div class="lg-hero">
+          <span class="lg-bar"></span>
+          <div>
+            <h1>Farm Coordination Department</h1>
+            <p class="lg-company">Imo Chicken &amp; Agro (Pvt) Ltd</p>
+            <p class="lg-tagline">&ldquo;Healthy Farms, Brighter Future&rdquo;</p>
+            <svg class="lg-swoosh" viewBox="0 0 200 12" aria-hidden="true"><path d="M2 9C50 2 120 1 198 6" fill="none" stroke="#1d57c9" stroke-width="3" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <ul class="lg-features">
+          <li><span class="lg-ficon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="11.5" cy="14.5" rx="6.5" ry="5" fill="#fff"/><circle cx="16.8" cy="8.6" r="3" fill="#fff"/><path d="M19.4 8.2l3 .9-3 1z" fill="#fff"/><circle cx="16.2" cy="4.9" r="1.1" fill="#fff"/><circle cx="17.9" cy="5.3" r="1.1" fill="#fff"/><circle cx="15" cy="5.8" r="1" fill="#fff"/><path d="M5.5 12.5C3.8 11.3 3 9.5 3.4 7.6c1.4.8 2.5 2.1 3.2 3.9z" fill="#fff"/><path d="M9 19l-.6 2.5M13 19.2l.2 2.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round" fill="none"/><circle cx="17.3" cy="8.2" r=".6" fill="#2a63c8"/></svg></span><span class="lg-flabel">Poultry<br>Management</span></li>
+          <li><span class="lg-ficon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-7M10 20V9M16 20v-6M3 21h18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M4 9l5-4 4 3 7-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 3h4v4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lg-flabel">Farm Analytics</span></li>
+          <li><span class="lg-ficon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.2 12 2.7 2.7 5-5.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lg-flabel">Data Security</span></li>
+        </ul>
+        <form class="login-card" novalidate>
+          <div class="lg-card-brand">
+            <img class="lg-logo" src="Assets/logo.png" alt="Imo">
+            <h2 class="lg-card-title">Farm Coordination Department</h2>
+            <p class="lg-card-company">Imo Chicken &amp; Agro (Pvt) Ltd</p>
+          </div>
+          <span class="lg-divider"></span>
+          <h2 class="lg-kicker">Web Portal</h2>
+          <p class="lg-head">Login to Access Your Account</p>
+          <div class="lg-field">
+            <div class="lg-input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5"/></svg>
+              <input id="login-user" type="text" placeholder="Username" aria-label="Username" autocomplete="username" autocapitalize="none" spellcheck="false">
+            </div>
+          </div>
+          <div class="lg-field">
+            <div class="lg-input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+              <input id="login-pass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
+              <button type="button" class="pass-toggle" aria-label="Show or hide the password">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="lg-row">
+            <label class="lg-check"><input type="checkbox" id="login-remember"> Remember Me</label>
+            <a href="#" class="lg-forgot">Forgot Password?</a>
+          </div>
+          <p class="login-error" role="alert"></p>
+          <button type="submit" class="login-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/><path d="M3 12h12M11 8l4 4-4 4"/></svg><span class="login-btn-label">Login</span></button>
+        </form>
+        <p class="lg-footer">&copy; 2026 Farm Coordination Department. All Rights Reserved.</p>
+      </div>`;
+    document.body.appendChild(overlay);
+
+    const form = overlay.querySelector('form');
+    const user = overlay.querySelector('#login-user');
+    const pass = overlay.querySelector('#login-pass');
+    const err = overlay.querySelector('.login-error');
+    const btn = overlay.querySelector('.login-btn');
+    const btnLabel = btn.querySelector('.login-btn-label') || btn;
+
+    try {
+      const msg = sessionStorage.getItem(MSG_KEY);
+      if (msg) { err.textContent = msg; sessionStorage.removeItem(MSG_KEY); }
+    } catch (e) { /* ignore */ }
+
+    const toggle = overlay.querySelector('.pass-toggle');
+    toggle.addEventListener('click', () => {
+      const show = pass.type === 'password';
+      pass.type = show ? 'text' : 'password';
+      toggle.classList.toggle('on', show);
+    });
+    overlay.querySelector('.lg-forgot').addEventListener('click', e => {
+      e.preventDefault();
+      err.textContent = 'To reset your password, please contact the MIS Department.';
+    });
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      err.textContent = '';
+      if (!user.value.trim() || !pass.value) {
+        err.textContent = 'Please enter your username and password.';
+        (user.value.trim() ? pass : user).focus();
+        return;
+      }
+      btn.disabled = true;
+      btnLabel.textContent = 'Signing in…';
+      remember = overlay.querySelector('#login-remember').checked;
+      try {
+        await signIn(user.value.trim(), pass.value);
+        pass.value = '';
+        overlay.remove();
+        document.documentElement.classList.remove('auth-locked');
+        applyUser();
+        waiting.splice(0).forEach(cb => cb());
+      } catch (ex) {
+        err.textContent = ex.message;
+        pass.value = '';
+        pass.focus();
+      } finally {
+        btn.disabled = false;
+        btnLabel.textContent = 'Login';
+      }
+    });
+
+    user.focus();
+  }
+
+  // ---------- start ----------
+  if (enabled) {
+    if (session) applyUser();
+    else showLogin();
+  } else {
+    // without the sign in there are no administrators: the Admin tab is not shown
+    const adminLink = document.querySelector('.menu a[data-page="admin"]');
+    if (adminLink) adminLink.style.display = 'none';
+  }
+
+  return {
+    enabled,
+    user: () => (session ? session.user : null),
+    // Runs cb when the app may start (no login needed, or after a successful sign in)
+    whenReady(cb) {
+      if (!enabled || session) cb();
+      else waiting.push(cb);
+    },
+    signOut
+  };
+})();

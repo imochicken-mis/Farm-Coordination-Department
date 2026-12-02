@@ -1,0 +1,45 @@
+/* Admin tab */
+
+.log-note { font-size: 13px; color: var(--n-6b7a71); }
+
+/* small coloured labels in the tables */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+.badge-ok  { color: #1f6b3f; background: #d9f2e1; }
+.badge-off { color: var(--n-5b6a61); background: var(--n-e4eae6); }
+.badge-bad { color: #b3261e; background: #fde8e6; }
+
+.btn.row-btn { height: 30px; padding: 0 14px; font-size: 12px; }
+
+/* add / edit user dialog */
+dialog.user-dialog { width: min(480px, calc(100vw - 32px)); }
+.user-dialog .field { margin-bottom: 14px; }
+.user-dialog .login-error { min-height: 18px; margin: 4px 0 10px; font-size: 13px; color: var(--danger); }
+.user-dialog input[readonly] { background: var(--input-disabled-bg); cursor: not-allowed; }
+.tabs-checks { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+.tabs-checks .check { margin-bottom: 0; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); }
+.check input:disabled { cursor: not-allowed; }
+.user-dialog .pass-wrap { position: relative; }
+.user-dialog .pass-wrap input { padding-right: 62px; }
+
+/* dark mode */
+:root[data-theme="dark"] .log-note { color: var(--n-9fb2a7); }
+:root[data-theme="dark"] .badge-ok  { color: #a6e8c0; background: #1f4a33; }
+:root[data-theme="dark"] .badge-off { color: var(--n-b9c6bf); background: #2a343a; }
+:root[data-theme="dark"] .badge-bad { color: #ffb4ab; background: #4a2523; }
+:root[data-theme="dark"] .user-dialog .login-error { color: #ff8a80; }
