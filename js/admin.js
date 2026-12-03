@@ -96,7 +96,7 @@ window.pages['admin'] = root => {
           edit.addEventListener('click', () => openUserDialog(u));
           return [
             i + 1, u.username, u.name || '-',
-            u.role === 'admin' ? 'Administrator' : 'Data entry',
+            u.username === 'admin' ? 'HOD' : (u.role === 'admin' ? 'Administrator' : 'Data entry'),
             tabsText,
             badge(u.active ? 'Active' : 'Inactive', u.active ? 'ok' : 'off'),
             badge(u.hasPassword ? 'Set' : 'Not set', u.hasPassword ? 'ok' : 'bad'),

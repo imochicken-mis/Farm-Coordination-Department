@@ -214,8 +214,8 @@ body {
 .topbar h1 {
   /* Neo-Grotesque (Inter), falls back to Helvetica / Arial */
   font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 18px; letter-spacing: .06em;
-  font-weight: 400;
+  font-size: 20px; letter-spacing: .06em;
+  font-weight: 600;
   text-transform: uppercase;
   color: #111a2e;
   line-height: 1.2;

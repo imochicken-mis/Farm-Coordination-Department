@@ -405,6 +405,7 @@ window.pages['kpi-detail'] = root => {
       '<tbody>' +
       row(monthCfg.count, i => (stats[i].has ? stats[i].orders.toLocaleString('en-US') : '-')) +
       row(monthCfg.total, i => (stats[i].has ? stats[i].bags.toLocaleString('en-US') : '-')) +
+      row('KPI Value', i => (values[i] === null ? '-' : `${values[i].toFixed(2)}%`)) +
       row('Status', status) +
       '</tbody></table>';
   };

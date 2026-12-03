@@ -63,7 +63,7 @@
       ],
       [
         "cicInvNo",
-        "CIC Inv No",
+        "Invoice No",
         "text"
       ]
     ],
@@ -159,7 +159,7 @@
       ],
       [
         "cicInvNo",
-        "CIC Inv No",
+        "Invoice No",
         "text"
       ]
     ],

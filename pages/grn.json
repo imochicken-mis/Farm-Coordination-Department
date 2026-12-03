@@ -36,7 +36,7 @@
     ],
     [
       "cicInvNo",
-      "CIC Inv No"
+      "Invoice No"
     ]
   ],
   "lookup": {
@@ -133,7 +133,7 @@
       ],
       [
         "cicInvNo",
-        "CIC Inv No",
+        "Invoice No",
         "text"
       ]
     ],

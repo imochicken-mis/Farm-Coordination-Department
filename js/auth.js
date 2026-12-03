@@ -147,7 +147,9 @@ const Auth = (() => {
     const overlay = document.createElement('div');
     overlay.className = 'login-overlay';
     overlay.innerHTML = `
-      <div class="lg-brand">
+      <div class="lg-bar lg-bar-top"></div>
+    <div class="lg-bar lg-bar-bottom"><span class="lg-marquee">© 2026 Imo Chicken &amp; Agro (Pvt) Ltd. &nbsp;•&nbsp; MIS Department &nbsp;•&nbsp; All Rights Reserved.</span></div>
+    <div class="lg-brand">
         <img class="lg-brand-logo" src="Assets/logo.png" alt="">
         <div class="lg-brand-text">
         <h1><strong>Farm Coordination<br>Department</strong></h1>
@@ -223,9 +225,11 @@ const Auth = (() => {
         await signIn(user.value.trim(), pass.value);
         pass.value = '';
         overlay.remove();
+        showWelcomeOnce();
         document.documentElement.classList.remove('auth-locked');
         applyUser();
         waiting.splice(0).forEach(cb => cb());
+        showWelcomeOnce();
       } catch (ex) {
         err.textContent = ex.message;
         pass.value = '';
@@ -237,6 +241,41 @@ const Auth = (() => {
     });
 
     user.focus();
+  }
+
+  // ---------- welcome popup: shown only on the first sign in of each day ----------
+  function showWelcomeOnce() {
+    const u = session && session.user;
+    if (!u) return;
+    const d = new Date();
+    const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const key = 'farmWelcomeDay:' + String(u.username || u.name || '').toLowerCase();
+    try {
+      if (document.querySelector('.welcome-overlay')) return;
+      localStorage.setItem(key, today);
+    } catch (e) { /* storage blocked: just show it */ }
+
+    const box = document.createElement('div');
+    box.className = 'welcome-overlay';
+    box.innerHTML =
+      '<div class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title">' +
+        '<div class="welcome-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></div>' +
+        '<h2 id="welcome-title">Welcome!</h2>' +
+        '<p>Everything you need to manage your tasks efficiently is right here. Let\u2019s get started.</p>' +
+        '<div class="welcome-timer"></div>' +
+      '</div>';
+    const close = () => {
+      box.classList.add('closing');
+      document.removeEventListener('keydown', onKey);
+      setTimeout(() => box.remove(), 220);
+    };
+    const onKey = e => { if (e.key === 'Escape' || e.key === 'Enter') close(); };
+    box.addEventListener('click', e => { if (e.target === box) close(); });
+
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(box);
+    setTimeout(close, 2000);
+
   }
 
   // ---------- start ----------

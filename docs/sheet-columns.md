@@ -13,7 +13,7 @@ tab which columns were found by header, and which are missing.
 |---|---|
 | Feed Order Sheet | Order No, Expected Delivery Date, Farm Name, Item Code, Item Name, Bag Qty, Tonnage, Remarks |
 | Feed PO | Po No, Po Date, Order No, Suppliers, Item Code, Item Name, Bag Qty, Unit Price, Amount |
-| Feed GRN | GRN No, GRN Date, Order No, Expected Delivery Date, Farm Name, PO No, PO Date, Item Code, Item Name, **Bag Qty**, Tonnage, Value, Cheque No, CIC Inv No |
+| Feed GRN | GRN No, GRN Date, Order No, Expected Delivery Date, Farm Name, PO No, PO Date, Item Code, Item Name, **Bag Qty**, Tonnage, Value, Cheque No, Invoice No |
 | C.Dist.Forecast | Hatch Date, **Hatch No**, Pannala, Kotadeniyawa, Epaladeniya, Weerapokuna, Buyback, Sale, Total |
 | C.Dist.Actual | Hatch No, Hatch Date, Chicks Code, Quantity, Pannala, Kotadeniyawa, Weerapokuna, Epaladeniya, Buy Back, Sale, Culls Chicks Sale, Total Sale |
 | C.Parent.For | Year, Date, Quantity, FOC(4%), Total, FOC(14%) |

@@ -202,6 +202,17 @@ function setupTableExport(root, table, fileName = 'farm-report') {
       return;
     }
     const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const printedAt = new Date().toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+    let logoData = null;
+    try {
+      const logoBlob = await (await fetch('Assets/logo.png')).blob();
+      logoData = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(logoBlob);
+      });
+    } catch (e) { /* if the logo cannot be loaded, the PDF is made without it */ }
     if (typeof doc.autoTable !== 'function') {
       showToast('PDF table plugin could not be loaded. Check the internet connection.', 'error');
       return;
@@ -211,25 +222,42 @@ function setupTableExport(root, table, fileName = 'farm-report') {
         html: table,
         startY: 32,
         theme: 'plain',
-        styles: { fontSize: 7, cellPadding: 2 },
-        headStyles: { fillColor: [75, 85, 99], textColor: [255, 255, 255], fontStyle: 'bold' },
-        footStyles: { fillColor: [228, 231, 229], textColor: [17, 17, 17], fontStyle: 'bold' },
-        alternateRowStyles: { fillColor: [220, 233, 246] },
+        styles: { fontSize: 7, cellPadding: { top: 2.2, bottom: 2.2, left: 2.5, right: 2.5 }, valign: 'middle', textColor: [31, 41, 55] },
+        headStyles: { fillColor: [27, 42, 91], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center', valign: 'middle' },
+        footStyles: { fillColor: [226, 232, 240], textColor: [17, 24, 39], fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [244, 247, 251] },
+        tableLineColor: [190, 198, 208],
+        tableLineWidth: .2,
+        rowPageBreak: 'avoid',   // a row is never cut between two pages
         didParseCell: data => {
+          const txt = (data.cell.text || []).join('').trim();
+          if (data.section === 'head') {
+            data.cell.styles.halign = 'center';
+            data.cell.styles.valign = 'middle';
+          } else if (/^\d{2}-\d{2}-\d{4}$/.test(txt)) {
+            data.cell.styles.halign = 'center';               // dates: 05-12-2026
+          } else if (/^-?[\d,]+(\.\d+)?%?$/.test(txt)) {
+            data.cell.styles.halign = 'right';                // numbers: 14,600.00
+          }
           if (data.section === 'body') {
-            data.cell.styles.fillColor = data.row.index % 2 === 0 ? [255, 255, 255] : [220, 233, 246];
+            data.cell.styles.fillColor = data.row.index % 2 === 0 ? [255, 255, 255] : [244, 247, 251];
           }
         },
         didDrawCell: data => {
           // Draw only horizontal separators; no vertical column lines.
+          if (data.section === 'foot') {
+            doc.setDrawColor(27, 42, 91);
+            doc.setLineWidth(.4);
+            doc.line(data.cell.x, data.cell.y, data.cell.x + data.cell.width, data.cell.y);
+          }
           if (data.section === 'head' || data.section === 'body' || data.section === 'foot') {
             doc.setDrawColor(184, 194, 188);
             doc.setLineWidth(.15);
             doc.line(data.cell.x, data.cell.y + data.cell.height, data.cell.x + data.cell.width, data.cell.y + data.cell.height);
             // Feed Dispatch Report: grey vertical lines between the columns, like on the screen
-            if (document.body.dataset.page === 'feed-actual') {
+            {
               // drawn on the LEFT edge of every cell but the first: the next cell's fill would cover a line on the right edge
-              if (data.column.index > 0) {
+              if (data.column.index > 0 && data.section !== 'foot') {
                 doc.setDrawColor(170, 179, 174);
                 doc.setLineWidth(.2);
                 doc.line(data.cell.x, data.cell.y, data.cell.x, data.cell.y + data.cell.height);
@@ -238,7 +266,19 @@ function setupTableExport(root, table, fileName = 'farm-report') {
           }
         },
         margin: { top: 32, bottom: 16, left: 8, right: 8 },
-        didDrawPage: () => {
+        didDrawPage: data => {
+          // Heading: vertical lines are drawn here, after all the cells, so no other cell can cover them.
+          // A rowSpan cell (DATE, PANNALA ...) gets a line through BOTH heading rows.
+          const tbl = data.table;
+          tbl.head.forEach((hr, ri) => {
+            Object.values(hr.cells).forEach(c => {
+              if (Math.abs(c.x - tbl.settings.margin.left) < 0.5) return;   // no line on the left edge of the table
+              const lineH = tbl.head.slice(ri, ri + c.rowSpan).reduce((t, r) => t + r.height, 0);
+              doc.setDrawColor(170, 179, 174);
+              doc.setLineWidth(.2);
+              doc.line(c.x, c.y, c.x, c.y + lineH);
+            });
+          });
           const pageWidth = doc.internal.pageSize.getWidth();
           const pageHeight = doc.internal.pageSize.getHeight();
           const title = reportName();
@@ -247,26 +287,38 @@ function setupTableExport(root, table, fileName = 'farm-report') {
           doc.setTextColor(17, 17, 17);
           doc.setFont('helvetica', 'bold');
           doc.setFontSize(10);
-          doc.text('Farm Coordination Department', 8, 9);
-          doc.text('Imo Chicken & Agro (Pvt) Ltd', pageWidth - 8, 9, { align: 'right' });
+          doc.text('Farm Coordination Department', pageWidth - 8, 9, { align: 'right' });
+          const logoH = 9;
+          const logoW = logoH * 713 / 482;   // keeps the shape of Assets/logo.png (713 x 482)
+          if (logoData) doc.addImage(logoData, 'PNG', 8, 2.5, logoW, logoH, 'company-logo');
+          doc.text('Imo Chicken & Agro (Pvt) Ltd', logoData ? 8 + logoW + 2 : 8, 9);
           doc.setDrawColor(184, 194, 188);
           doc.setLineWidth(.2);
           doc.line(8, 12, pageWidth - 8, 12);
 
           doc.setFontSize(13);
-          doc.text(title, pageWidth / 2, 19, { align: 'center' });
+          doc.text(title, 8, 19);
           doc.setFont('helvetica', 'normal');
           doc.setFontSize(8);
           doc.setTextColor(75, 85, 99);
-          doc.text(filters, pageWidth / 2, 25, { align: 'center' });
+          doc.text(filters, 8, 25);
 
           doc.setDrawColor(184, 194, 188);
           doc.line(8, pageHeight - 13, pageWidth - 8, pageHeight - 13);
           doc.setTextColor(75, 85, 99);
           doc.setFontSize(7);
           doc.text('© 2026 Imo Chicken & Agro (Pvt) Ltd. • MIS Department • All Rights Reserved.', pageWidth / 2, pageHeight - 7, { align: 'center' });
+          doc.text(`Printed: ${printedAt}`, 8, pageHeight - 7);
         }
       });
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7);
+        doc.setTextColor(75, 85, 99);
+        doc.text(`Page ${i} of ${pageCount}`, doc.internal.pageSize.getWidth() - 8, doc.internal.pageSize.getHeight() - 7, { align: 'right' });
+      }
       doc.save(`${safeName}.pdf`);
     } catch (err) {
       console.error('PDF export failed', err);

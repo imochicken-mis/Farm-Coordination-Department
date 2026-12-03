@@ -215,3 +215,34 @@ table.data td input, table.data td select { height: 34px; }
 
 /* a long preview (many items) scrolls inside the popup */
 dialog.preview-box { max-height: 90vh; overflow: auto; }
+/* ---- Save preview box (input pages): same card look as the sign-in box ---- */
+dialog.preview-box { width: min(640px, calc(100vw - 32px)); max-height: 90vh; overflow: auto; padding: 30px 34px 26px; border: 5px solid #fff; border-radius: 28px; background: linear-gradient(0deg, #fff 0%, #f4f8f5 100%); box-shadow: 0 0 22px rgba(20, 83, 45, .25), rgba(20, 83, 45, .30) 0 30px 30px -20px; }
+dialog.preview-box::backdrop { background: rgba(15, 40, 25, .35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.preview-title { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font-size: 22px; font-weight: 800; color: #14532d; }
+.preview-title::before { content: "\2713"; flex: 0 0 auto; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(45deg, #14532d, #2e9e5b); color: #fff; font-size: 20px; font-weight: 700; box-shadow: rgba(20, 83, 45, .35) 0 8px 10px -6px; }
+.preview-list { grid-template-columns: minmax(130px, 210px) 1fr; border: 0; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px #dfe9e2, rgba(20, 83, 45, .10) 0 10px 14px -8px; }
+.preview-list dt, .preview-list dd { padding: 12px 18px; border-bottom: 1px solid #e6eee8; }
+.preview-list dt { background: #eef6f0; color: #14532d; font-size: 13.5px; font-weight: 700; }
+.preview-list dd { color: inherit; font-size: 15px; font-weight: 500; }
+.preview-box .confirm-actions { gap: 12px; margin-top: 22px; }
+.preview-box .confirm-actions .btn { min-width: 120px; padding: 12px 26px; border: 0; border-radius: 16px; font-size: 15px; font-weight: 700; transition: all .2s ease-in-out; }
+.preview-box .confirm-actions .btn:hover { transform: scale(1.03); }
+.preview-box .confirm-actions .btn:active { transform: scale(.96); }
+.preview-box .confirm-actions .btn:focus-visible { outline: 3px solid rgba(46, 158, 91, .45); outline-offset: 2px; }
+.preview-box .confirm-actions .btn.btn-save { color: #fff; background: linear-gradient(45deg, #14532d 0%, #2e9e5b 100%); box-shadow: rgba(20, 83, 45, .45) 0 14px 10px -10px; }
+:root[data-theme="dark"] dialog.preview-box { border-color: #2b353b; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); }
+:root[data-theme="dark"] .preview-title { color: #8fd3a8; }
+:root[data-theme="dark"] .preview-list { background: transparent; box-shadow: 0 0 0 1px #2b353b; }
+/* ---- Save preview box: BLUE look (replaces the green one above) ---- */
+dialog.preview-box { background: linear-gradient(0deg, #fff 0%, #f4f7fb 100%); box-shadow: 0 0 22px rgba(16, 137, 211, .25), rgba(133, 189, 215, .88) 0 30px 30px -20px; }
+dialog.preview-box::backdrop { background: rgba(15, 30, 60, .35); }
+.preview-title { color: #134b8a; }
+.preview-title::before { background: linear-gradient(45deg, #1089d3, #12b1d1); box-shadow: rgba(133, 189, 215, .88) 0 8px 10px -6px; }
+.preview-list { box-shadow: 0 0 0 1px #dbe8f2, rgba(133, 189, 215, .45) 0 10px 14px -8px; }
+.preview-list dt, .preview-list dd { border-bottom-color: #e3edf5; }
+.preview-list dt { background: #eaf4fb; color: #134b8a; }
+.preview-box .confirm-actions .btn:focus-visible { outline-color: rgba(18, 177, 209, .5); }
+.preview-box .confirm-actions .btn.btn-save { background: linear-gradient(45deg, #1089d3 0%, #12b1d1 100%); box-shadow: rgba(133, 189, 215, .88) 0 14px 10px -10px; }
+:root[data-theme="dark"] dialog.preview-box { background: #1b2226; border-color: #2b353b; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); }
+:root[data-theme="dark"] .preview-title { color: #7cc4f0; }
+:root[data-theme="dark"] .preview-list dt { color: #a9c7dd; }

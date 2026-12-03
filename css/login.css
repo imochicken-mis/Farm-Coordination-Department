@@ -13,6 +13,7 @@
   padding: 24px clamp(24px, 7vw, 120px);
   overflow: auto;
   background: linear-gradient(180deg, #fff 0%, #f4f8f5 100%);
+  border-bottom: 17px solid #343735;
   color: #14213d;
   font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -152,3 +153,38 @@
   .app.collapsed .sidebar .user-chip { align-items: stretch; padding: 14px 12px; }
   .app.collapsed .user-info { justify-content: flex-start; }
 }
+/* top + bottom bars on the login screen (bottom one scrolls the copyright text) */
+.lg-bar { position: fixed; left: 0; right: 0; z-index: 3; background: linear-gradient(10deg, #1f5a37, #98c29f); pointer-events: none; }
+.lg-bar-top { top: 0; height: 8px; }
+.lg-bar-bottom { bottom: 0; height: 24px; overflow: hidden; }
+.lg-marquee { position: absolute; left: 0; top: 0; line-height: 24px; white-space: nowrap; color: #fff; font-size: 12px; letter-spacing: .02em; animation: lg-marquee 20s linear infinite; }
+@keyframes lg-marquee { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
+@media (prefers-reduced-motion: reduce) { .lg-marquee { animation: none; position: static; display: block; text-align: center; } }
+/* green quarter circle, fixed to the bottom-right corner of the screen */
+.login-overlay::after { right: 0; bottom: 0; width: 18vw; height: 18vw; border-radius: 100% 0 0 0; }
+@media (max-width: 900px) { .login-overlay::after { width: 40vw; height: 40vw; } }
+/* green quarter circle, fixed to the bottom-right corner of the screen */
+.login-overlay::after { right: 0; bottom: 0; width: 30vw; height: 30vw; border-radius: 100% 0 0 0; }
+@media (max-width: 900px) { .login-overlay::after { width: 55vw; height: 55vw; } }
+/* layered quarter circles (one inside the other), bottom-right corner */
+.login-overlay::after { right: 0; bottom: 0; width: 34vw; height: 34vw; border-radius: 100% 0 0 0; opacity: .95; background: radial-gradient(circle farthest-side at 100% 100%, #14532d 0 24%, #2e9e5b 24% 48%, #6fb585 48% 74%, #b5d8bb 74% 100%); }
+@media (max-width: 900px) { .login-overlay::after { width: 60vw; height: 60vw; } }
+/* big quarter circle, 3 thin soft layers on its edge */
+.login-overlay::after { right: 0; bottom: 0; width: 34vw; height: 34vw; border-radius: 100% 0 0 0; opacity: 1; background: radial-gradient(circle farthest-side at 100% 100%, #9cc9a6 0 64%, #b9d9bf 64% 82%, #d3e8d7 82% 100%); }
+@media (max-width: 900px) { .login-overlay::after { width: 60vw; height: 60vw; } }
+/* welcome popup (first sign in of the day): blurred background + centred box */
+.welcome-overlay { position: fixed; inset: 0; z-index: 4000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 40, 25, .35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: welcome-fade .25s ease; }
+.welcome-overlay.closing { opacity: 0; transition: opacity .2s ease; }
+.welcome-card { width: min(460px, 100%); box-sizing: border-box; padding: 36px 36px 30px; text-align: center; background: linear-gradient(0deg, #fff 0%, #f4f8f5 100%); border: 5px solid #fff; border-radius: 32px; box-shadow: 0 0 22px rgba(20, 83, 45, .25), rgba(20, 83, 45, .30) 0 30px 30px -20px; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; animation: welcome-pop .3s cubic-bezier(.2, .9, .3, 1.2); }
+.welcome-icon { width: 64px; height: 64px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(45deg, #14532d, #2e9e5b); box-shadow: rgba(20, 83, 45, .4) 0 12px 14px -8px; }
+.welcome-icon svg { width: 32px; height: 32px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.welcome-card h2 { margin: 0 0 10px; font-size: 30px; font-weight: 900; color: #14532d; }
+.welcome-card p { margin: 0 0 24px; font-size: 16px; line-height: 1.55; color: #334155; }
+.welcome-btn { min-width: 170px; height: 48px; padding: 0 28px; border: 0; border-radius: 20px; background: linear-gradient(45deg, #14532d 0%, #2e9e5b 100%); color: #fff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: rgba(20, 83, 45, .45) 0 18px 10px -14px; transition: all .2s ease-in-out; }
+.welcome-btn:hover { transform: scale(1.03); }
+.welcome-btn:active { transform: scale(.95); }
+@keyframes welcome-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes welcome-pop { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
+/* thin bar that runs out while the welcome box waits (3 seconds) */
+.welcome-timer { height: 4px; margin: 4px 14px 0; border-radius: 4px; background: linear-gradient(90deg, #14532d, #2e9e5b); transform-origin: left; animation: welcome-timer 3s linear forwards; }
+@keyframes welcome-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
