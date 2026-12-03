@@ -188,3 +188,8 @@
 /* thin bar that runs out while the welcome box waits (3 seconds) */
 .welcome-timer { height: 4px; margin: 4px 14px 0; border-radius: 4px; background: linear-gradient(90deg, #14532d, #2e9e5b); transform-origin: left; animation: welcome-timer 3s linear forwards; }
 @keyframes welcome-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+/* quarter mandala design, bottom-right corner (Assets/login-mandala.svg) */
+.login-overlay::after { right: 0; bottom: 0; width: 32vw; height: 32vw; border-radius: 0; opacity: .55; background: url("../Assets/login-mandala.svg") right bottom / 100% 100% no-repeat; }
+@media (max-width: 900px) { .login-overlay::after { width: 58vw; height: 58vw; } }
+/* farm photo: less white fade (lighter fade at the top and at the right edge) */
+.login-overlay::before { -webkit-mask-image: linear-gradient(to top, #000 78%, transparent 100%), linear-gradient(to left, transparent 0, #000 24%); mask-image: linear-gradient(to top, #000 78%, transparent 100%), linear-gradient(to left, transparent 0, #000 24%); }
