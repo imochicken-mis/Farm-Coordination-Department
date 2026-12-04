@@ -2,8 +2,9 @@
    Form markup:  pages/parent-actual.html
    Settings:     pages/parent-actual.json
 
-   1. Select a year. The rows of that year are read from the forecast tab ("C.Parent.For").
-      (If an actual was already saved for that year, the saved actual rows are shown instead.)
+   1. Select a year. ALL the forecast rows of that year are read from the forecast tab ("C.Parent.For").
+      A forecast row that was already saved as actual is shown with its saved actual values and the ✓ mark;
+      the others are still waiting (not confirmed) so they can be confirmed or edited later.
    2. Every row ends with two buttons:
         ✓  confirm: the row is correct as it is, it will be saved
         ✎  edit: the row opens for changes; after the change press ✓ to confirm it
@@ -89,9 +90,9 @@ window.pages['parent-actual'] = (root, cfg) => {
   }
 
   // ---------- one row ----------
-  function addRow(data, state) {
+  function addRow(data, state, added) {
     const row = el('div', 'pa-row');
-    row._orig = data ? { ...data } : null;     // null = a row added here
+    row._orig = data && !added ? { ...data } : null;     // null = a row added here
     row._manual = new Set();
 
     row.append(el('span', 'pa-no'));
@@ -112,7 +113,7 @@ window.pages['parent-actual'] = (root, cfg) => {
     const ok = el('button', 'pa-btn pa-ok', '✓');
     ok.type = 'button'; ok.title = 'This row is correct: confirm it'; ok.setAttribute('aria-label', 'Confirm this row');
     acts.append(edit, ok);
-    if (!data) {
+    if (!data || added) {
       const rm = el('button', 'pa-btn pa-del', '✕');
       rm.type = 'button'; rm.title = 'Remove this row'; rm.setAttribute('aria-label', 'Remove this row');
       rm.addEventListener('click', () => { row.remove(); dirty = true; refresh(); });
@@ -205,7 +206,9 @@ window.pages['parent-actual'] = (root, cfg) => {
       row.querySelector('.pa-no').textContent = i + 1;
       const isChanged = changedRow(row);
       row.classList.toggle('changed', isChanged);
-      row.title = !row._orig ? 'Added here' : isChanged ? 'Different from the loaded value' : '';
+      const f = row._fore;
+      row.title = !row._orig ? 'Added here' : isChanged ? 'Different from the loaded value'
+        : f && (String(f.quantity) !== String(row._orig.quantity) || f.date !== row._orig.date) ? `Forecast was ${f.quantity} on ${f.date}` : '';
       if (row._state === 'editing') editing++;
       if (row._state === 'confirmed') {
         confirmed++;
@@ -250,24 +253,52 @@ window.pages['parent-actual'] = (root, cfg) => {
       refresh();
       return;
     }
-    const saved = actualRows.filter(r => yearOf(r) === year);
-    const fore = forecastRows.filter(r => yearOf(r) === year);
-    const useSaved = saved.length > 0;
-    const source = useSaved ? saved : fore;
-    const data = source
-      .map(r => ({ date: String(r.date || '').slice(0, 10), quantity: r.quantity, foc4: r.foc4, total: r.total, foc14: r.foc14 }))
-      .sort((a, b) => a.date.localeCompare(b.date));
+    const clean = r => ({ date: String(r.date || '').slice(0, 10), quantity: r.quantity, foc4: r.foc4, total: r.total, foc14: r.foc14 });
+    const byDate = (a, b) => a.date.localeCompare(b.date);
+    const saved = actualRows.filter(r => yearOf(r) === year).map(clean).sort(byDate);
+    const fore = forecastRows.filter(r => yearOf(r) === year).map(clean).sort(byDate);
 
-    loaded = { year, source: useSaved ? 'actual' : 'forecast', rows: data };
-    // forecast rows wait for the ✓; rows of a saved actual were confirmed before
-    data.forEach(r => addRow(r, useSaved ? 'confirmed' : 'pending'));
-    sourceEl.textContent = useSaved ? 'Loaded from the saved Actual' : 'Loaded from the Forecast';
-    sourceEl.className = 'pa-source ' + (useSaved ? 'is-actual' : 'is-forecast');
-    hint.textContent = useSaved
-      ? `The actual of ${year} was saved before (all its rows are confirmed). Saving now replaces it with the confirmed rows.`
-      : data.length
-        ? `The forecast of ${year} is loaded. Press ✓ on every correct row, or ✎ to change a row first. Only the ✓ rows are saved.`
-        : `There is no forecast for ${year}. Use + Add Row to enter the actual.`;
+    // every forecast row stays on the page. A saved actual row takes the place of its forecast row.
+    // 1) same date = same row  2) the rest (a row whose date was changed): in order if the counts are equal,
+    //    otherwise the nearest date.
+    const days = d => Date.parse(d) || 0;
+    const pair = new Map();                     // forecast row -> saved actual row
+    const freeA = saved.slice(), freeF = [];
+    fore.forEach(f => {
+      const i = freeA.findIndex(a => a.date === f.date);
+      if (i >= 0) pair.set(f, freeA.splice(i, 1)[0]); else freeF.push(f);
+    });
+    if (freeA.length && freeF.length) {
+      if (freeA.length === freeF.length) {
+        freeF.forEach((f, i) => pair.set(f, freeA[i]));
+        freeA.length = 0;
+      } else {
+        freeF.slice().forEach(f => {
+          if (!freeA.length) return;
+          let best = 0;
+          freeA.forEach((a, i) => { if (Math.abs(days(a.date) - days(f.date)) < Math.abs(days(freeA[best].date) - days(f.date))) best = i; });
+          pair.set(f, freeA.splice(best, 1)[0]);
+        });
+      }
+    }
+    const merged = fore.map(f => ({ fore: f, act: pair.get(f) || null }));
+    freeA.forEach(a => merged.push({ fore: null, act: a }));     // saved rows that have no forecast row (added by hand)
+    merged.sort((x, y) => (x.act || x.fore).date.localeCompare((y.act || y.fore).date));
+
+    const savedCount = merged.filter(m => m.act).length;
+    loaded = { year, source: savedCount ? (fore.length ? 'both' : 'actual') : 'forecast', rows: merged.map(m => m.act || m.fore) };
+    merged.forEach(m => {
+      if (m.act) { const r = addRow(m.act, 'confirmed', !m.fore); r._fore = m.fore; }
+      else addRow(m.fore, 'pending');
+    });
+    const waiting = merged.length - savedCount;
+    sourceEl.textContent = savedCount ? 'Forecast + saved Actual' : 'Loaded from the Forecast';
+    sourceEl.className = 'pa-source ' + (savedCount ? 'is-actual' : 'is-forecast');
+    hint.textContent = !merged.length
+      ? `There is no forecast for ${year}. Use + Add Row to enter the actual.`
+      : savedCount
+        ? `${savedCount} of ${merged.length} rows of ${year} are already saved as actual (✓). ${waiting ? `The other ${waiting} still show the forecast: press ✓ if correct or ✎ to change, then save.` : 'All rows are confirmed.'} Saving keeps the ✓ rows.`
+        : `The forecast of ${year} is loaded. Press ✓ on every correct row, or ✎ to change a row first. Only the ✓ rows are saved.`;
     refresh();
   }
 
@@ -355,13 +386,13 @@ window.pages['parent-actual'] = (root, cfg) => {
     const sum = items.reduce((s, it) => s + Number(it.quantity), 0);
     const pairs = [
       ['Year', year],
-      ['Loaded from', loaded.source === 'actual' ? 'Saved actual' : loaded.source === 'forecast' ? 'Forecast' : '-'],
+      ['Loaded from', loaded.source === 'both' ? 'Forecast + saved actual' : loaded.source === 'actual' ? 'Saved actual' : loaded.source === 'forecast' ? 'Forecast' : '-'],
       ['Rows saved', `${items.length} confirmed`],
       ['Changed rows', info.changed ? `${info.changed} changed from the loaded value` : 'None (same as loaded)'],
       ['Total quantity', fmt(sum)]
     ];
     if (info.notConfirmed) pairs.push(['Not saved', `${info.notConfirmed} row${info.notConfirmed === 1 ? ' is' : 's are'} not confirmed`]);
-    if (actualRows.some(r => yearOf(r) === year)) pairs.push(['Note', `The saved actual of ${year} will be replaced.`]);
+    if (actualRows.some(r => yearOf(r) === year)) pairs.push(['Note', `The saved actual of ${year} is updated with the ✓ rows above (rows saved earlier stay if they keep the ✓).`]);
     if (!await previewBox(`Confirm the actual of ${year}`, pairs, { yes: 'Confirm & Save', no: 'Back' })) return;
 
     if (!url) { showToast('The Google Sheet is not connected.', 'error', 5000); return; }

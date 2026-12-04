@@ -1,4 +1,7 @@
-/* KPI Overview: monthly values from KPI1/KPI2 and yearly value from KPI3. */
+/* KPI Overview: monthly values from KPI1/KPI2 and yearly value from KPI3.
+   Every card has an on / off switch (top right). It shows column D ("Active" / "Inactive") of the "KPIMONTH" tab for that
+   KPI and month (Month | KPIName | KPIValue | Active; blank = Active) and writes the new status there when clicked.
+   Only the switch changes, the card stays as it is. */
 window.pages = window.pages || {};
 window.pages['kpi-overview'] = root => {
   const url = typeof SHEET_URLS !== 'undefined' ? SHEET_URLS.feedOrder : '';
@@ -173,9 +176,90 @@ window.pages['kpi-overview'] = root => {
       setValue(key, '-', 'Unable to load');
     }
   };
+  // ---------- on / off switch (top right of every card) ----------
+  // The switch shows the status of the KPI in the Google Sheet (KPIMONTH tab, column D "Active" / "Inactive")
+  // and writes the new status there when it is clicked. The card itself does not change.
+  const SWITCH_TAB = 'KPIMONTH';
+  const KPI_NAME = { kpi1: 'feedprocurementtimeliness', kpi2: 'chickdistributionschedulecompliance', kpi3: 'parentchickprocurementplancompliance' };
+  const slug = v => String(v ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  let switchRows = [];
+  let switchReady = false;
+  const switchRow = key => switchRows.find(r => slug(r.kpiName).includes(KPI_NAME[key])
+    && (key === 'kpi3' ? String(r.month ?? '').trim() === kpi3Year : String(r.month ?? '').trim().toLowerCase() === currentMonthKey));
+  const isOn = r => !/^(inactive|false|no|off|0)$/i.test(String(r?.active ?? '').trim());
+  const toast = (msg, type) => { if (typeof showToast === 'function') showToast(msg, type || 'success', 4500); };
+
+  const switches = {};
+  Object.keys(KPI_NAME).forEach(key => {
+    const tile = root.querySelector(`[data-kpi-overview-value="${key}"]`)?.closest('.kpi-overview-tile');
+    if (!tile) return;
+    const label = document.createElement('label');
+    label.className = 'kpi-switch is-disabled';
+    label.innerHTML = '<span class="ks-text">Active</span><input type="checkbox" role="switch" aria-label="Switch this KPI on or off"><span class="ks-track" aria-hidden="true"></span>';
+    tile.appendChild(label);
+    const input = label.querySelector('input');
+    // the card opens its detail page when clicked: the switch must not do that
+    ['click', 'keydown', 'keyup'].forEach(ev => label.addEventListener(ev, e => e.stopPropagation()));
+    input.addEventListener('change', async () => {
+      const row = switchRow(key);
+      if (!row || !row._row) { renderSwitches(); return; }
+      const want = input.checked;
+      input.disabled = true;
+      label.classList.add('is-disabled');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          mode: 'cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'updateRow', sheet: SWITCH_TAB, row: row._row, values: { active: want ? 'Active' : 'Inactive' } })
+        });
+        const reply = await res.json();
+        if (!reply.ok) {
+          if (reply.error === 'auth') { renderSwitches(); return; }   // the sign in screen opens by itself
+          throw new Error(reply.error === 'forbidden' ? 'You do not have permission to change this.' : reply.error);
+        }
+        row.active = want ? 'Active' : 'Inactive';
+        toast(`KPI switched ${want ? 'on' : 'off'}`);
+      } catch (err) {
+        toast('Not changed: ' + (err.message || 'sending failed'), 'error');
+      }
+      renderSwitches();
+    });
+    switches[key] = { label, input };
+  });
+
+  function renderSwitches() {
+    Object.entries(switches).forEach(([key, sw]) => {
+      const row = switchReady ? switchRow(key) : null;
+      const on = row ? isOn(row) : true;       // no row (or no tab) = on
+      sw.input.checked = on;
+      sw.input.disabled = !row;                // without its row in the sheet the switch cannot be saved
+      sw.label.classList.toggle('is-disabled', !row);
+      sw.label.querySelector('.ks-text').textContent = on ? 'Active' : 'Inactive';
+      sw.label.title = !switchReady ? 'The KPIMONTH tab could not be read'
+        : !row ? 'No row for this period in the KPIMONTH tab'
+        : on ? 'Active: click to switch off' : 'Inactive: click to switch on';
+    });
+  }
+  const loadSwitches = async () => {
+    if (!url) return;
+    try {
+      const res = await fetch(`${url}?sheet=${SWITCH_TAB}&all=1`);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'load failed');
+      switchRows = Array.isArray(json.rows) ? json.rows : [];
+      switchReady = true;
+    } catch (err) {
+      console.error('Could not load ' + SWITCH_TAB, err);   // without the tab every KPI simply stays active
+      switchReady = false;
+    }
+    renderSwitches();
+  };
+
   load('KPI1', 'kpi1');
   load('KPI2', 'kpi2');
   load('KPI3', 'kpi3', true);
+  loadSwitches();
 
   const monthInput = root.querySelector('[data-kpi-filter-month]');
 
@@ -191,6 +275,7 @@ window.pages['kpi-overview'] = root => {
     showHeroPeriod();
     load('KPI1', 'kpi1');
     load('KPI2', 'kpi2');
+    renderSwitches();   // the Active state belongs to the selected month
   };
   monthInput?.addEventListener('change', applyFilter);
   statusSelect?.addEventListener('change', () => { store.set('kpiStatus', statusSelect.value); applyStatusFilter(); });

@@ -19,6 +19,7 @@ tab which columns were found by header, and which are missing.
 | C.Parent.For | Year, Date, Quantity, FOC(4%), Total, FOC(14%) |
 | C.Parent.Act | Year, Date, Quantity, FOC(4%), Total, FOC(14%) |
 | Master Items | Item Code, Item Name |
+| KPIMONTH | Month, KPIName, KPIValue, **Active** (`Active` or `Inactive`; blank = Active). One row per KPI and month (KPI 03: the year in Month). The on / off switch on each KPI Overview card shows this status and writes it when clicked (the card itself does not change). |
 | Users, Login Log | made by the menu Farm App > Create Users tab |
 
 Notes

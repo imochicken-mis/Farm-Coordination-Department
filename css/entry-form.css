@@ -881,3 +881,15 @@ body[data-page="feed-actual"] .list-section table.saved-table th + th { border-l
 body[data-page="feed-order-sheet"] .list-section table.saved-table th,
 body[data-page="weekly-order"] .list-section table.saved-table th,
 body[data-page="purchase-orders"] .list-section table.saved-table th { text-align: center !important; }
+
+/* KPI Overview: on / off switch at the top right of a card (status kept in the KPIMONTH tab, column D) */
+.kpi-switch { position: absolute; top: 16px; right: 16px; z-index: 3; display: inline-flex; align-items: center; gap: 8px; color: #64748b; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; cursor: pointer; }
+.kpi-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.kpi-switch .ks-track { position: relative; flex: none; width: 38px; height: 21px; border-radius: 999px; background: #c5cdc8; transition: background .2s; }
+.kpi-switch .ks-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s; }
+.kpi-switch input:checked + .ks-track { background: #16a34a; }
+.kpi-switch input:checked + .ks-track::after { transform: translateX(17px); }
+.kpi-switch input:focus-visible + .ks-track { outline: 2px solid #14532d; outline-offset: 2px; }
+.kpi-switch:has(input:checked) { color: #166534; }
+.kpi-switch.is-disabled { cursor: not-allowed; opacity: .55; }
+.kpi-overview-tile.is-loading .kpi-switch { visibility: hidden; }
