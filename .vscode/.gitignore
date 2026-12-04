@@ -2,3 +2,4 @@
 apps-script/
 .vscode/
 backup/
+auth.js/
