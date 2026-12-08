@@ -1,11 +1,13 @@
-<p class="page-note">Enter the Order No to automatically load the order, its items and the purchase order details.<br>Then complete the GRN details and save.</p>
+<p class="page-note">Select the Order No to automatically load the order, its items and the purchase order details.<br>Then complete the GRN details and save.</p>
 
 <form class="card entry-form top-accent" id="grn-form" novalidate>
   <h2 class="form-section">Order Details</h2>
   <div class="form-grid cols-3">
     <div class="field">
       <label for="orderNo">Order No <span class="req">*</span></label>
-      <input type="text" id="orderNo" name="orderNo" placeholder="e.g. FO-0001" autocomplete="off">
+      <select id="orderNo" name="orderNo">
+        <option value="">Select Order No</option>
+      </select>
     </div>
     <div class="field">
       <label for="deliveryDate">Expected Delivery Date</label>

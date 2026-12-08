@@ -2,7 +2,7 @@
   "sheetTab": "Feed PO",
   "sheetUrlKey": "feedPO",
   "storageKey": "purchaseOrderEntries.v1",
-  "focus": "poNo",
+  "focus": "orderNo",
   "required": [
     "poNo",
     "poDate",
@@ -31,6 +31,10 @@
     "sheetTab": "Feed Order Sheet",
     "sheetUrlKey": "feedOrder",
     "fill": {},
+    "excludeUsed": {
+      "sheetTab": "Feed PO",
+      "sheetUrlKey": "feedPO"
+    },
     "toItems": {
       "itemCode": "itemCode",
       "itemName": "itemName",

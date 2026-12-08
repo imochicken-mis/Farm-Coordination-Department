@@ -804,6 +804,41 @@ function setupLookup(form, lk, itemsApi) {
     }
   }
 
+  // The key field can be a <select>: its options are the Order Nos of the first lookup tab.
+  // "excludeUsed" {sheetTab, sheetUrlKey} in the lookup json: Order Nos already saved in that tab (e.g. Feed PO) are left out.
+  function loadOrderOptions() {
+    const src = lk.optionsFrom || sources[0]; // "optionsFrom" {sheetTab, sheetUrlKey}: take the Order Nos from another tab (e.g. Feed PO)
+    const placeholder = input.options[0];
+    if (!urlOf(src)) { setHint('Google Sheet is not connected yet.', 'err'); return; }
+    placeholder.textContent = 'Loading order numbers…';
+    const getAll = (url, tab) => fetch(`${url}?sheet=${encodeURIComponent(tab)}&all=1`).then(r => r.json())
+      .then(j => { if (!j.ok) throw new Error(j.error || 'load failed'); return j.rows; });
+    const ex = lk.excludeUsed;
+    const usedP = ex && SHEET_URLS[ex.sheetUrlKey] ? getAll(SHEET_URLS[ex.sheetUrlKey], ex.sheetTab) : Promise.resolve([]);
+    Promise.all([getAll(urlOf(src), src.sheetTab), usedP]).then(([rows, usedRows]) => {
+      const used = new Set(usedRows.map(r => String(r[lk.by] ?? '').trim()).filter(Boolean));
+      const keep = input.value;
+      while (input.options.length > 1) input.remove(1);
+      const seen = new Set();
+      rows.forEach(r => {
+        const v = String(r[lk.by] ?? '').trim();
+        if (!v || seen.has(v) || used.has(v)) return;
+        seen.add(v);
+        input.add(new Option(v, v));
+      });
+      input.value = seen.has(keep) ? keep : '';
+      placeholder.textContent = 'Select Order No';
+    }).catch(() => {
+      placeholder.textContent = 'Select Order No';
+      setHint('Could not load the Order Nos from Google Sheet.', 'err');
+    });
+  }
+  if (input.tagName === 'SELECT') {
+    loadOrderOptions();
+    // after a save / clear the list is refreshed (a saved order must disappear from it)
+    form.addEventListener('reset', () => setTimeout(loadOrderOptions, 3000));
+  }
+
   input.addEventListener('change', run);
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); run(); }

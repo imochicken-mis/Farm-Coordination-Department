@@ -43,6 +43,7 @@
     "by": "orderNo",
     "sheetUrlKey": "feedOrder",
     "lockFilled": true,
+  "optionsFrom": { "sheetTab": "Feed PO", "sheetUrlKey": "feedPO" },
     "lockMessage": "These details were loaded automatically. Click Edit to change Bag Qty; Tonnage is calculated automatically.",
     "sources": [
       {

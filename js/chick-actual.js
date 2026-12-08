@@ -179,6 +179,18 @@ window.pages['chick-actual'] = (root, cfg) => {
     fc.quantity = places.reduce((s, p) => s + fc[p[0]], 0);
     fc.cullsQty = 0;
     fc.totalSale = fc.saleQty || 0;
+    // summary card: planned total birds, what the lines hold, and the balance
+    const sum = root.querySelector('.act-summary');
+    sum.hidden = !forecast;
+    if (forecast) {
+      const bal = fc.quantity - cur.quantity;
+      sum.querySelector('[data-stat="total"]').textContent = fmt(fc.quantity);
+      sum.querySelector('[data-stat="actual"]').textContent = fmt(cur.quantity);
+      sum.querySelector('[data-stat="balance"]').textContent = fmt(Math.abs(bal));
+      sum.querySelector('.act-stat-note').textContent = bal > 0 ? 'Still to distribute' : bal < 0 ? 'Over the plan' : 'Fully distributed';
+      sum.querySelector('.act-stat-balance').classList.toggle('over', bal < 0);
+      sum.querySelector('.act-stat-balance').classList.toggle('done', bal === 0);
+    }
     // the total is the forecast; when the lines hold more (or there was no forecast) the bigger number is shown in red
     COLS.forEach(k => {
       const over = cur[k] > fc[k];
@@ -252,6 +264,37 @@ window.pages['chick-actual'] = (root, cfg) => {
   }
 
   const hatchEl = form.elements.hatchNo;
+
+  // Hatch No dropdown: the hatches of the plan (forecast tab) that have no actual yet
+  async function loadHatchOptions() {
+    const first = hatchEl.options[0];
+    if (!sheetUrl) return;
+    first.textContent = 'Loading hatch numbers…';
+    try {
+      const [fc, ac] = await Promise.all([getTab(cfg.forecastTab), getTab(cfg.sheetTab).catch(() => ({ ok: false }))]);
+      if (!fc.ok) throw new Error(fc.error || 'load failed');
+      const done = new Set((ac.ok ? ac.rows : []).map(r => String(r.hatchNo ?? '').trim().toLowerCase()).filter(Boolean));
+      const keep = hatchEl.value;
+      while (hatchEl.options.length > 1) hatchEl.remove(1);
+      const seen = new Set();
+      fc.rows.forEach(r => {
+        const v = String(r.hatchNo ?? '').trim();
+        if (!v || seen.has(v.toLowerCase()) || done.has(v.toLowerCase())) return;
+        seen.add(v.toLowerCase());
+        hatchEl.add(new Option(v, v));
+      });
+      hatchEl.value = [...hatchEl.options].some(o => o.value === keep) ? keep : '';
+      first.textContent = 'Select Hatch No';
+    } catch (err) {
+      first.textContent = 'Select Hatch No';
+      hint.textContent = 'Could not load the Hatch Nos from the Google Sheet.';
+      hint.classList.add('err');
+    }
+  }
+  loadHatchOptions();
+  // after a save / clear the list is read again (a hatch that now has an actual must disappear)
+  form.addEventListener('reset', () => setTimeout(loadHatchOptions, 3000));
+
   hatchEl.addEventListener('change', lookup);
   hatchEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lookup(); } });
   form.elements.deliveryDate.addEventListener('input', refresh);

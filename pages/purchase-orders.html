@@ -1,8 +1,14 @@
-<p class="page-note">Create a new purchase order by completing the details below. Enter an Order No and press Enter to automatically<br>load all the items of that order, then enter the unit price of each item.</p>
+<p class="page-note">Create a new purchase order by completing the details below. Select an Order No to automatically<br>load all the items of that order, then enter the unit price of each item.</p>
 
 <form class="card entry-form underline-inputs top-accent" id="po-form" novalidate>
   <h2 class="form-section">Purchase Order Details</h2>
   <div class="form-grid cols-4">
+    <div class="field">
+      <label for="orderNo">Order No</label>
+      <select id="orderNo" name="orderNo">
+        <option value="">Select Order No</option>
+      </select>
+    </div>
     <div class="field">
       <label for="poNo">Po No <span class="req">*</span></label>
       <input type="text" id="poNo" name="poNo" placeholder="e.g. 2664" autocomplete="off">
@@ -10,10 +16,6 @@
     <div class="field">
       <label for="poDate">Po Date <span class="req">*</span></label>
       <input type="date" id="poDate" name="poDate">
-    </div>
-    <div class="field">
-      <label for="orderNo">Order No</label>
-      <input type="text" id="orderNo" name="orderNo" placeholder="e.g. FO-0001" autocomplete="off">
     </div>
     <div class="field">
       <label for="supplier">Suppliers <span class="req">*</span></label>

@@ -1,11 +1,13 @@
-<p class="page-note">Type the Hatch No and press Enter: the Hatch Date, the cage numbers and the forecast (pink row) are loaded.<br>Then add as many lines as you need (one line per Chicks Code) and save.</p>
+<p class="page-note">Select the Hatch No: the Hatch Date, the cage numbers and the forecast (pink row) are loaded.<br>Then add as many lines as you need (one line per Chicks Code) and save.</p>
 
 <form class="card entry-form top-accent" id="ca-form" novalidate>
   <h2 class="form-section">Hatch Details</h2>
   <div class="form-grid cols-4">
     <div class="field">
       <label for="hatchNo">Hatch No <span class="req">*</span></label>
-      <input type="text" id="hatchNo" name="hatchNo" placeholder="Type and press Enter" autocomplete="off">
+      <select id="hatchNo" name="hatchNo">
+        <option value="">Select Hatch No</option>
+      </select>
     </div>
     <div class="field">
       <label for="deliveryDate">Hatch Date <span class="req">*</span></label>
@@ -13,6 +15,12 @@
     </div>
   </div>
   <p class="hint act-hint"></p>
+
+  <div class="act-summary" hidden>
+    <div class="act-stat"><span class="act-stat-label">Total Birds Qty</span><strong class="act-stat-value" data-stat="total">0</strong><small>Planned for this hatch</small></div>
+    <div class="act-stat"><span class="act-stat-label">Actual Distributed</span><strong class="act-stat-value" data-stat="actual">0</strong><small>Entered in the lines below</small></div>
+    <div class="act-stat act-stat-balance"><span class="act-stat-label">Balance</span><strong class="act-stat-value" data-stat="balance">0</strong><small class="act-stat-note">Still to distribute</small></div>
+  </div>
 
   <div class="section-head act-head">
     <h2 class="form-section">Distribution Lines</h2>
