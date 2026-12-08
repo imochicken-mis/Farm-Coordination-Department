@@ -183,7 +183,7 @@ window.pages['admin'] = root => {
     fRole.value = isNew ? 'input' : user.role;
     fActive.checked = isNew ? true : user.active;
     $('.pass-req').style.display = isNew ? '' : 'none';
-    $('.pass-hint').textContent = isNew ? 'At least 8 characters.' : 'Leave empty to keep the current password. Typing one resets it.';
+    $('.pass-hint').textContent = isNew ? 'At least 6 characters.' : 'Leave empty to keep the current password. Typing one resets it.';
 
     const have = isNew ? [] : (user.tabs === '*' ? pageList.map(p => p[0]) : user.tabs.split(',').map(t => t.trim()));
     pageList.forEach(([key, label]) => {
@@ -219,7 +219,7 @@ window.pages['admin'] = root => {
       err.textContent = '';
       const username = fUser.value.trim().toLowerCase();
       if (!/^[a-z0-9._-]{3,30}$/.test(username)) { err.textContent = 'Username: 3 to 30 characters, only letters, numbers, dot, dash or underscore.'; fUser.focus(); return; }
-      if ((isNew || fPass.value) && fPass.value.length < 8) { err.textContent = 'The password must have at least 8 characters.'; fPass.focus(); return; }
+      if ((isNew || fPass.value) && fPass.value.length < 6) { err.textContent = 'The password must have at least 6 characters.'; fPass.focus(); return; }
       const tabs = [...checks.querySelectorAll('input:checked')].map(cb => cb.value);
       if (fRole.value !== 'admin' && !tabs.length) { err.textContent = 'Select at least one tab for this user.'; return; }
 

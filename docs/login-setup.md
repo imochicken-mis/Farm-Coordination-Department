@@ -19,7 +19,7 @@ Do this in order. The app keeps working as before until step 6, so nobody is loc
    (it replaces the old code) and **Save**. Close the Apps Script tab and **reload the Google Sheet**:
    a new menu **Farm App** appears at the top.
 2. **Farm App > Create Users tab.** A **Users** tab is created with one row: `admin`.
-3. **Farm App > Set user password**, type `admin`, then a password (at least 8 characters).
+3. **Farm App > Set user password**, type `admin`, then a password (at least 6 characters).
    Do the same for every user you add (see "Add a user").
 4. Apps Script > **Deploy > Manage deployments > pencil > Version: New version > Deploy**.
    The link does not change.
