@@ -54,7 +54,6 @@ window.pages['chick-forecast'] = (root, cfg) => {
     const no = document.createElement('input');
     no.type = 'text';
     no.className = 'cage-no';
-    no.placeholder = '07';
     no.title = 'Cage number (optional)';
     no.autocomplete = 'off';
     no.setAttribute('aria-label', b.label + ': cage number');

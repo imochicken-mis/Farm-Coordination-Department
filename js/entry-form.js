@@ -445,16 +445,24 @@ function setupEntryForm(root, cfg, hooks = {}) {
     if (saving) return;
     saving = true;
     const saveBtn = form.querySelector('[type="submit"]');
+    const saveLabel = saveBtn ? saveBtn.textContent : '';
     if (saveBtn) saveBtn.disabled = true;
+    // while the entry is really being sent: grey button saying "Saving..."
+    let savingToast = null;
+    const showSaving = () => {
+      if (saveBtn) { saveBtn.textContent = 'Saving...'; saveBtn.classList.add('is-saving'); }
+      savingToast = showToast('Saving...', 'info', 60000);   // pop-up like "Saved successfully", closed when the save ends
+    };
     try {
-      await handleSubmit();
+      await handleSubmit(showSaving);
     } finally {
+      if (savingToast) savingToast.hide();
       saving = false;
-      if (saveBtn) saveBtn.disabled = false;
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = saveLabel; saveBtn.classList.remove('is-saving'); }
     }
   });
 
-  async function handleSubmit() {
+  async function handleSubmit(showSaving = () => {}) {
     if (hooks.beforeSubmit) hooks.beforeSubmit(form);
 
     const data = Object.fromEntries(new FormData(form).entries());
@@ -508,6 +516,7 @@ function setupEntryForm(root, cfg, hooks = {}) {
     list.push(entry);
     saveEntries(list);
 
+    showSaving();
     status.textContent = ''; // results are shown as a pop-up (toast), not as text under the form
     if (sheetUrl) {
       // Safety check: an old Apps Script would put this row into the wrong tab, so make sure

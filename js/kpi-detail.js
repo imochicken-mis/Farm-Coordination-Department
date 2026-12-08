@@ -233,17 +233,21 @@ window.pages['kpi-detail'] = root => {
   // result of an order / hatch in the sheet's KPI column: OnTime, OnTime-NotFull (arrived on time but not the full quantity) or Late
   const resultKind = v => {
     const s = String(v ?? '').toLowerCase().replace(/[^a-z]/g, '');
-    return s === 'late' ? 'late' : s.includes('notfull') ? 'notfull' : 'ontime';
+    return s === 'late' ? 'late' : s === 'pending' ? 'pending' : s.includes('notfull') ? 'notfull' : 'ontime';
   };
-  const RESULT_RANK = { ontime: 0, notfull: 1, late: 2 };
+  const RESULT_RANK = { pending: -1, ontime: 0, notfull: 1, late: 2 };
   const tableHost = root.querySelector('[data-kd-table]');
   const drawTable = orders => {
     if (!tableHost) return;
     if (!orders.length) { tableHost.innerHTML = ''; return; }
     const bags = v => Number(v).toLocaleString('en-US', AMT);
+    const t0 = new Date();
+    const today = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`;
     const status = o => {
+      // Pending: nothing arrived yet and the expected date has not passed (also future months)
+      const kind = o.result ? resultKind(o.result) : '';
+      if (kind === 'pending' || (!o.actualDate && o.expected && o.expected >= today && kind !== 'late')) return '<span class="kd-status pending">Pending</span>';
       if (!o.result) return '<span class="kd-status none">-</span>';
-      const kind = resultKind(o.result);
       if (kind === 'late') return '<span class="kd-status bad">Late</span>';
       if (kind === 'notfull') return '<span class="kd-status warn">On Time - Not Full</span>';
       return '<span class="kd-status ok">On Time</span>';
@@ -278,7 +282,8 @@ window.pages['kpi-detail'] = root => {
       o.ordered += cfg.a(r);
       o.actual += cfg.b(r);
       const exp = String(cfg.d1(r) ?? '').slice(0, 10);
-      const act = String(cfg.d2(r) ?? '').slice(0, 10);
+      const act0 = String(cfg.d2(r) ?? '').slice(0, 10);
+      const act = /^\d{4}-\d{2}-\d{2}$/.test(act0) ? act0 : '';          // "Not Found" etc. is not a date
       if (exp && (!o.expected || exp < o.expected)) o.expected = exp;      // earliest planned date of the group
       if (act && act > o.actualDate) o.actualDate = act;                   // last actual date of the group
       const res = String(r.kpi ?? '').trim();                                // 'OnTime' | 'OnTime-NotFull' | 'Late'

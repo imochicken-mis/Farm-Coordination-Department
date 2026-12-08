@@ -861,6 +861,8 @@ body[data-page="feed-actual"] .list-section table.saved-table th + th { border-l
 
 /* On Time - Not Full (arrived on time, but not the full quantity): amber */
 .kd-status.warn { color: #b45309; }
+.kd-status.pending { color: #1d4ed8; }
+.kd-orders td:has(> .kd-status.pending) { background: #dbeafe; }
 .kd-orders td:has(> .kd-status.warn) { background: #fef3c7; }
 
 /* KPI banner: the formula in a compact glass card. It sits on the right, between the arrows (top) and the month picker (bottom),

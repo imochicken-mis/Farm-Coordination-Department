@@ -139,6 +139,7 @@ dialog.preview-box { width: min(460px, calc(100vw - 32px)); }
 .btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(var(--accent-rgb), .3); }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.is-saving:disabled { opacity: 1; color: #6b7280; background: #e5e7eb; box-shadow: none; filter: none; transform: none; cursor: progress; }
 .btn-secondary { color: var(--text); background: var(--n-e4eae6); }
 .btn-danger { background: var(--danger); }
 
@@ -197,6 +198,11 @@ table.data td input, table.data td select { height: 34px; }
 .toast.show { opacity: 1; transform: translateY(0); }
 .toast-success { background: #2f7d4f; }
 .toast-error { background: #c0392b; }
+.toast { transition: opacity .3s, transform .3s, background-color .35s; }
+.toast-info { background: #1d4ed8; }
+/* spinner while saving */
+.toast-info .toast-icon { background: transparent; border: 3px solid rgba(255, 255, 255, .35); border-top-color: #fff; box-sizing: border-box; animation: toast-spin .8s linear infinite; }
+@keyframes toast-spin { to { transform: rotate(360deg); } }
 .toast-icon {
   display: grid;
   place-items: center;

@@ -111,6 +111,7 @@ function confirmBox(message, { yes = 'Yes', no = 'No' } = {}) {
 
 // Small pop-up message at the top of the window (disappears by itself).
 // type: 'success' (green) or 'error' (red)
+let activeInfoToast = null;   // the "Saving..." pop-up that is on screen (the next message takes its place)
 function showToast(message, type = 'success', duration = 3200) {
   let host = document.getElementById('toast-host');
   if (!host) {
@@ -118,24 +119,43 @@ function showToast(message, type = 'success', duration = 3200) {
     host.id = 'toast-host';
     document.body.appendChild(host);
   }
+  const iconOf = t => t === 'success' ? '✓' : t === 'info' ? '' : '!';
+
+  // a "Saving..." pop-up is open: the result message takes its place (same box changes colour and text, no jump)
+  if (activeInfoToast && activeInfoToast.el.isConnected && type !== 'info') {
+    const cur = activeInfoToast;
+    activeInfoToast = null;
+    cur.morphed = true;
+    clearTimeout(cur.timer);
+    cur.el.className = 'toast show toast-' + type;
+    cur.icon.textContent = iconOf(type);
+    cur.text.textContent = message;
+    cur.timer = setTimeout(() => { cur.el.classList.remove('show'); setTimeout(() => cur.el.remove(), 300); }, duration);
+    return { hide: () => {} };
+  }
 
   const toast = document.createElement('div');
   toast.className = 'toast toast-' + type;
   toast.setAttribute('role', 'status');
-
   const icon = document.createElement('span');
   icon.className = 'toast-icon';
-  icon.textContent = type === 'success' ? '✓' : '!';
+  icon.textContent = iconOf(type);
   const text = document.createElement('span');
   text.textContent = message;
   toast.append(icon, text);
   host.appendChild(toast);
 
+  const state = { el: toast, icon, text, timer: 0, morphed: false };
   requestAnimationFrame(() => toast.classList.add('show'));
-  setTimeout(() => {
+  const hide = () => {
+    if (state.morphed) return;               // it already turned into the result message
     toast.classList.remove('show');
     setTimeout(() => toast.remove(), 300);
-  }, duration);
+    if (activeInfoToast === state) activeInfoToast = null;
+  };
+  state.timer = setTimeout(hide, duration);
+  if (type === 'info') activeInfoToast = state;
+  return { hide };   // lets the caller close it early (for example the "Saving..." message)
 }
 
 // Adds a small Export menu to a report table. CSV and PDF use the rows currently
