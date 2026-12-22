@@ -185,7 +185,9 @@ window.pages['kpi-overview'] = root => {
   let switchRows = [];
   let switchReady = false;
   const switchRow = key => switchRows.find(r => slug(r.kpiName).includes(KPI_NAME[key])
-    && (key === 'kpi3' ? String(r.month ?? '').trim() === kpi3Year : String(r.month ?? '').trim().toLowerCase() === currentMonthKey));
+    && (key === 'kpi3' ? String(r.month ?? '').trim() === kpi3Year
+      // Month is "September 2026" (an older sheet may hold only "September")
+      : ['', ' ' + currentYear].some(s => String(r.month ?? '').trim().toLowerCase() === currentMonthKey + s)));
   const isOn = r => !/^(inactive|false|no|off|0)$/i.test(String(r?.active ?? '').trim());
   const toast = (msg, type) => { if (typeof showToast === 'function') showToast(msg, type || 'success', 4500); };
 

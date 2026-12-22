@@ -19,7 +19,7 @@ tab which columns were found by header, and which are missing.
 | C.Parent.For | Year, Date, Quantity, FOC(4%), Total, FOC(14%) |
 | C.Parent.Act | Year, Date, Quantity, FOC(4%), Total, FOC(14%) |
 | Master Items | Item Code, Item Name |
-| KPIMONTH | Month, KPIName, KPIValue, **Active** (`Active` or `Inactive`; blank = Active). One row per KPI and month (KPI 03: the year in Month). The on / off switch on each KPI Overview card shows this status and writes it when clicked (the card itself does not change). |
+| KPIMONTH | Department Name, Month, KPI No, KPI Name, Value, Standard, **Status** (`Active` or `Inactive`; blank = Active), Days (data), Computed At. One row per KPI and month, e.g. `September 2026` (KPI 03: the year in Month). Filled by the menu **Farm App > Refresh KPIMONTH (this month)** (or daily with **Refresh KPIMONTH every day**): it updates only the rows of the current month, a new month adds new rows at the bottom, earlier months stay as they are. Status is never changed by a refresh. The on / off switch on each KPI Overview card shows the Status and writes it when clicked (the card itself does not change). An old Month / KPIName / KPIValue / Active tab is moved to the new layout on the first refresh. |
 | Users, Login Log | made by the menu Farm App > Create Users tab |
 
 Notes

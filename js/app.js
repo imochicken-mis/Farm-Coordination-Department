@@ -127,7 +127,7 @@ function showPage() {
   updateGroups();
   // tabs hidden by the sign in (not allowed for this user) are skipped
   const visible = [...links].filter(a => a.style.display !== 'none');
-  let page = location.hash.slice(1) || visible[0].dataset.page;
+  let page = location.hash.slice(1) || (visible.some(a => a.dataset.page === Auth.landingPage()) && Auth.landingPage()) || visible[0].dataset.page;
   let sub = SUB_PAGES[page];
   let linkPage = sub ? sub.parent : page;
   if (!visible.some(a => a.dataset.page === linkPage)) {

@@ -225,6 +225,8 @@ const Auth = (() => {
         await signIn(user.value.trim(), pass.value);
         pass.value = '';
         overlay.remove();
+        // a fresh sign in: administrators (MIS / Admin) always start on the KPI Overview
+        if (session.user.role === 'admin') history.replaceState(null, '', '#kpi-overview');
         showWelcomeOnce();
         document.documentElement.classList.remove('auth-locked');
         applyUser();
@@ -296,6 +298,8 @@ const Auth = (() => {
       if (!enabled || session) cb();
       else waiting.push(cb);
     },
+    // The first page after opening the app: administrators (MIS / Admin) start on the KPI Overview
+    landingPage: () => (session && session.user.role === 'admin' ? 'kpi-overview' : null),
     signOut
   };
 })();
