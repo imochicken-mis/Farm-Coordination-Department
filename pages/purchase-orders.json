@@ -33,7 +33,8 @@
     "fill": {},
     "excludeUsed": {
       "sheetTab": "Feed PO",
-      "sheetUrlKey": "feedPO"
+      "sheetUrlKey": "feedPO",
+      "matchBy": ["itemCode", "itemName"]
     },
     "toItems": {
       "itemCode": "itemCode",
@@ -124,10 +125,12 @@
       "bagQty",
       "unitPrice"
     ],
+    "positive": ["bagQty", "unitPrice"],
     "multiply": {
       "a": "bagQty",
       "b": "unitPrice",
-      "to": "amount"
+      "to": "amount",
+      "extraRate": 0.18
     },
     "focusAfterLoad": "unitPrice"
   }

@@ -25,7 +25,7 @@ tab which columns were found by header, and which are missing.
 Notes
 - Actual Parents (website tab): read-only, shows the rows of the **C.Parent.Act** tab, with a From / To filter on the Date. It has no tab of its own in the sheet.
 - Forecast Parents (website tab): read-only, shows the rows of the **C.Parent.For** tab, with a From / To filter on the Date. It has no tab of its own in the sheet.
-- Chicks Distri. Report (website tab): read-only, shows the rows of the **C.Dist.Actual** tab in the layout of the printed hatchery sheet. The BANDARAGAMA column is in the heading but the sheet has no such column yet, so it stays empty.
+- Chicks Distri. Report (website tab): read-only, shows the rows of the **C.Dist.Actual** tab in the layout of the printed hatchery sheet.
 - Input Plan (website tab): read-only, shows the rows of the **C.Dist.Forecast** tab, with a From / To filter on the Hatch Date. It has no tab of its own in the sheet.
 - Feed Order Sheet report (website tab "weekly-order"): read-only, shows the rows of the **Feed Order Sheet** tab, with a From / To date filter. It has no tab of its own in the sheet.
 - Feed Actual Distri. (website tab): read-only, shows the rows of the **Feed GRN** tab. It has no tab of its own in the sheet.

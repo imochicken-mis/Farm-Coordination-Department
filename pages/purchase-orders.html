@@ -54,7 +54,10 @@
     </div>
   </template>
 
-  <div class="items-total">Total Amount <strong class="items-total-value" data-sum="amount" data-format="money">0.00</strong></div>
+  <div class="items-total">
+    <!-- ticked = 18% is added to the Amount of every item (rate: "extraRate" in purchase-orders.json) -->
+    <label class="extra-tick"><input type="checkbox" class="extra-rate"> Add 18% to Amount</label>
+    Total Amount <strong class="items-total-value" data-sum="amount" data-format="money">0.00</strong></div>
 
   <div class="form-actions">
     <span class="form-status"></span>

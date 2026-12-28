@@ -1,5 +1,5 @@
 /* KPI detail page: ONE common page (pages/kpi-detail.html) for #kpi-1, #kpi-2 and #kpi-3.
-   Top: the banner. Below it: 4 cards (Status, Standard, Variance, and a 4th one that is added later).
+   Top: the banner. Below it: 4 cards (KPI Value, Standard, Status, Variance).
    Which KPI was opened is in `kpi` ("kpi-1" | "kpi-2" | "kpi-3").
    KPI Overview keeps the month it shows in sessionStorage "kpiMonth" (yyyy-mm); the same month is used here.
    KPI 01: tab KPI1 (monthly)   KPI 02: tab KPI2 (monthly)   KPI 03: tab KPI3 (yearly) */

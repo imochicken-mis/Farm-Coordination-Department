@@ -45,13 +45,6 @@
       "color": "#000000"
     },
     {
-      "key": "bandaragamaQty",
-      "label": "BANDARAGAMA",
-      "type": "number",
-      "bg": "#A9DEF6",
-      "color": "#000000"
-    },
-    {
       "key": "weerapokunaQty",
       "label": "WEERAPOKUNA",
       "type": "number",

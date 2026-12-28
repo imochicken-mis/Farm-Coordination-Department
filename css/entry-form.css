@@ -324,6 +324,8 @@ input.locked, select.locked {
   font-size: 14px;
   color: var(--n-5b6a61);
 }
+.extra-tick { display: flex; align-items: center; gap: 8px; margin-right: auto; align-self: center; cursor: pointer; }
+.extra-tick input { width: 17px; height: 17px; margin: 0; cursor: pointer; }
 .items-total strong { min-width: 130px; text-align: right; font-size: 17px; color: var(--n-1c2b22); }
 .item-row input[readonly]:not(.locked) { color: var(--text); font-weight: 600; }
 .underline-inputs .item-row input.locked { padding-left: 2px; }
@@ -870,14 +872,14 @@ body[data-page="feed-actual"] .list-section table.saved-table th + th { border-l
 .kb-formula-card { position: absolute; right: 292px; bottom: 20px; z-index: 2; display: flex; align-items: stretch; gap: 14px; padding: 5px 14px 6px; border-radius: 14px; background: rgba(255, 255, 255, .28); border: 1px solid rgba(255, 255, 255, .55); box-shadow: 0 8px 24px rgba(15, 42, 85, .14), inset 0 1px 0 rgba(255, 255, 255, .6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #1b2a5b; font-family: Calibri, Carlito, 'Segoe UI', Arial, sans-serif; text-align: center; }
 .kb-f-half { display: flex; flex-direction: column; align-items: center; }
 .kb-f-divider { width: 1px; background: linear-gradient(180deg, transparent, rgba(27, 42, 91, .35), transparent); }
-.kb-f-title { display: block; margin-bottom: 3px; font-size: 9.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .75; white-space: nowrap; }
+.kb-f-title { display: block; margin-bottom: 3px; font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .75; white-space: nowrap; }
 .kb-f-title em { font-style: normal; text-transform: none; letter-spacing: .02em; }
-.kb-f-body { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; line-height: 1.2; }
+.kb-f-body { display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 700; line-height: 1.2; }
 .kb-f-frac { display: inline-flex; flex-direction: column; align-items: center; }
 .kb-f-top { padding: 0 6px 2px; border-bottom: 2px solid #1b2a5b; white-space: nowrap; }
 .kb-f-bottom { padding: 2px 6px 0; white-space: nowrap; }
-.kb-f-eq, .kb-f-x { font-size: 13px; font-weight: 700; white-space: nowrap; }
-.kb-f-x strong { color: #0f5c3a; font-size: 14px; }
+.kb-f-eq, .kb-f-x { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.kb-f-x strong { color: #0f5c3a; font-size: 17px; }
 @media (max-width: 1250px) { .kb-formula-card { display: none; } }
 /* Feed Order Sheet (input page + report page): all table headings centered */
 body[data-page="feed-order-sheet"] .list-section table.saved-table th,

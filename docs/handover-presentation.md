@@ -134,7 +134,6 @@ Imo Chicken & Agro
 ---
 
 # Known limits and next steps
-- BANDARAGAMA column in the chicks report stays empty until the sheet has that column
 - "Saved By" (username on each saved row) is not recorded yet
 - Sessions are kept in Google's cache, so in rare cases you must sign in again
 - Reports and dashboards are read-only views of the sheet

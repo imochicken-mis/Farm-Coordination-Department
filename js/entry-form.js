@@ -237,6 +237,26 @@ function setupEntryForm(root, cfg, hooks = {}) {
       wrap.append(span, inp);
       grid.appendChild(wrap);
     });
+    // The calculated column (e.g. Amount) follows the values it is made from, as in the entry form
+    const mul = cfg.items?.multiply;
+    if (mul && inputs[mul.a] && inputs[mul.to]) {
+      inputs[mul.to].readOnly = true;
+      let tick = null;
+      const update = () => { inputs[mul.to].value = multiplyValue(mul, inputs[mul.a].value, inputs[mul.b]?.value, tick?.checked); };
+      if (mul.extraRate) {
+        const label = document.createElement('label');
+        label.className = 'extra-tick';
+        tick = document.createElement('input');
+        tick.type = 'checkbox';
+        // the sheet has no column for the tick: it was ticked if the saved value includes the extra
+        const withExtra = multiplyValue(mul, inputs[mul.a].value, inputs[mul.b]?.value, true);
+        tick.checked = withExtra !== '' && Math.abs(Number(withExtra) - Number(inputs[mul.to].value)) < 0.01;
+        tick.addEventListener('change', update);
+        label.append(tick, `Add ${Math.round(mul.extraRate * 100)}% to ${cols.find(c => c[0] === mul.to)[1]}`);
+        grid.appendChild(label);
+      }
+      [inputs[mul.a], inputs[mul.b]].filter(Boolean).forEach(inp => inp.addEventListener('input', update));
+    }
     const shared = cols.filter(c => mergeKeys.includes(c[0])).map(c => c[1]);
     const note = dlg.querySelector('.edit-note');
     if (group.length > 1 && shared.length) note.textContent = shared.join(', ') + ' are shared by ' + group.length + ' rows: a change there is saved on all of them.';
@@ -256,6 +276,8 @@ function setupEntryForm(root, cfg, hooks = {}) {
         if (v === inputs[key].dataset.original) return;
         changed[key] = numericType(type) && v !== '' ? Number(v) : v;
       });
+      const notPositive = cols.filter(([key]) => (cfg.items?.positive || []).includes(key) && key in changed && !(Number(changed[key]) > 0));
+      if (notPositive.length) { showToast(notPositive.map(c => c[1]).join(', ') + ' must be more than 0.', 'error', 5000); return; }
       if (!Object.keys(changed).length) { close(); showToast('Nothing was changed.', 'warning'); return; }
       busy = true;
       b.disabled = true;
@@ -478,13 +500,15 @@ function setupEntryForm(root, cfg, hooks = {}) {
 
     // Pages with several items per entry (rows of items under the order details)
     let items = [];
+    let itemProblem = '';
     if (itemsApi) {
       const res = itemsApi.collect();
       items = res.items;
+      itemProblem = res.message || '';
       if (!firstBad && res.firstBad) firstBad = res.firstBad;
     }
     if (firstBad) {
-      showStatus('Please fill the required fields (*).', false);
+      showStatus(itemProblem || 'Please fill the required fields (*).', false);
       firstBad.focus();
       return;
     }
@@ -523,15 +547,17 @@ function setupEntryForm(root, cfg, hooks = {}) {
       // the deployed script knows this tab before sending.
       if (cfg.requireTabSupport) {
         let supported = false;
+        let reached = false;
         try {
           const res = await fetch(`${sheetUrl}?ping=1`);
           const json = await res.json();
+          reached = true;
           supported = json.ok && json.tabs.includes(cfg.sheetTab) && (!itemsApi || json.multiItem === true);
         } catch (err) { /* treated as not supported */ }
         if (!supported) {
-          showToast('Not sent to Google Sheet. The Apps Script needs updating.', 'error', 5000);
-          form.reset();
-          focusFirst();
+          // the form is not cleared, so Save can be pressed again
+          showToast(reached ? 'Not sent to Google Sheet. The Apps Script needs updating.'
+            : 'Not sent to Google Sheet. Please check the internet connection and save again.', 'error', 5000);
           return;
         }
       }
@@ -577,6 +603,32 @@ function setupEntryForm(root, cfg, hooks = {}) {
   if (cfg.lookup) setupLookup(form, cfg.lookup, itemsApi);
 
   focusFirst();
+}
+
+// The calculated cell of a row ("multiply" in the page json), from the two values typed (b is not used with a factor)
+function multiplyValue(mul, aText, bText, addExtra = false) {
+  const a = parseFloat(aText);
+  // "factor" = multiply by a fixed number instead of another column (e.g. Tonnage = Bag Qty x 50 kg / 1000)
+  if (mul.factor !== undefined) return isNaN(a) ? '' : String(Number((a * mul.factor).toFixed(mul.digits ?? 3)));
+  const b = parseFloat(bText);
+  // "extraRate" (e.g. 0.18) is added on top when its tick box is ticked
+  return (isNaN(a) || isNaN(b)) ? '' : (a * b * (addExtra ? 1 + mul.extraRate : 1)).toFixed(2);
+}
+
+// The rows of an order that are not yet in the "excludeUsed" tab. With "matchBy" (e.g. ["itemCode", "itemName"],
+// the first one that has a value) it is checked item by item; without it, one saved row uses up the whole order.
+function unusedRows(orderRows, usedRows, matchBy) {
+  if (!usedRows.length) return orderRows;
+  if (!matchBy || usedRows.length >= orderRows.length) return [];
+  const keyOf = r => String(matchBy.map(k => String(r[k] ?? '').trim()).find(Boolean) || '').toLowerCase();
+  const count = {};
+  usedRows.forEach(r => { const k = keyOf(r); count[k] = (count[k] || 0) + 1; });
+  return orderRows.filter(r => {
+    const k = keyOf(r);
+    if (!count[k]) return true;
+    count[k]--;
+    return false;
+  });
 }
 
 // Set a value; for a dropdown, add the option first if the list does not have it yet.
@@ -705,9 +757,15 @@ function setupLookup(form, lk, itemsApi) {
     lastKey = key;
     setHint('Loading order details…');
 
+    const ex = lk.excludeUsed;
+    const byItem = toItems && ex?.matchBy;
     let all;
+    let used = [];
     try {
-      all = await Promise.all(sources.map(s => fetchRows(s, key)));
+      [used, ...all] = await Promise.all([
+        byItem ? fetchRows(ex, key) : Promise.resolve([]),
+        ...sources.map(s => fetchRows(s, key))
+      ]);
     } catch (err) {
       lastKey = '';
       setHint('Could not load from Google Sheet. Please check the Apps Script setup.', 'err');
@@ -715,8 +773,16 @@ function setupLookup(form, lk, itemsApi) {
     }
 
     if (key !== input.value.trim()) return; // key changed while loading
-    const first = all[0];
+    let first = all[0];
     if (!first.length) { setHint(`Order No "${key}" was not found in ${sources[0].sheetTab}.`, 'err'); return; }
+
+    let done = 0;
+    if (byItem) {
+      const left = unusedRows(first, used, ex.matchBy);
+      done = first.length - left.length;
+      first = left;
+      if (!first.length) { setHint(`All items of Order No "${key}" are already in ${ex.sheetTab}.`, 'err'); return; }
+    }
 
     if (toItems) {
       // Every item of the order becomes a row. Other tabs (e.g. Feed PO) are matched to each item.
@@ -758,7 +824,8 @@ function setupLookup(form, lk, itemsApi) {
         const label = sources.find((s, i) => i > 0 && s.items)?.label || 'matching record';
         setHint(`${n} item${n === 1 ? '' : 's'} loaded. ${missing} item${missing === 1 ? ' has' : 's have'} no ${label} yet.`, 'err');
       } else {
-        setHint(`${n} item${n === 1 ? '' : 's'} loaded from ${sources.map(s => s.sheetTab).join(' + ')} ✓`, 'ok');
+        const skipped = done ? ` (${done} already in ${ex.sheetTab})` : '';
+        setHint(`${n} item${n === 1 ? '' : 's'} loaded from ${sources.map(s => s.sheetTab).join(' + ')}${skipped} ✓`, 'ok');
       }
       return;
     }
@@ -816,17 +883,19 @@ function setupLookup(form, lk, itemsApi) {
     const ex = lk.excludeUsed;
     const usedP = ex && SHEET_URLS[ex.sheetUrlKey] ? getAll(SHEET_URLS[ex.sheetUrlKey], ex.sheetTab) : Promise.resolve([]);
     Promise.all([getAll(urlOf(src), src.sheetTab), usedP]).then(([rows, usedRows]) => {
-      const used = new Set(usedRows.map(r => String(r[lk.by] ?? '').trim()).filter(Boolean));
+      const byOrder = list => list.reduce((map, r) => {
+        const v = String(r[lk.by] ?? '').trim();
+        if (v) (map.get(v) || map.set(v, []).get(v)).push(r);
+        return map;
+      }, new Map());
+      const usedBy = byOrder(usedRows);
+      const orders = byOrder(rows);
       const keep = input.value;
       while (input.options.length > 1) input.remove(1);
-      const seen = new Set();
-      rows.forEach(r => {
-        const v = String(r[lk.by] ?? '').trim();
-        if (!v || seen.has(v) || used.has(v)) return;
-        seen.add(v);
-        input.add(new Option(v, v));
+      orders.forEach((orderRows, v) => {
+        if (unusedRows(orderRows, usedBy.get(v) || [], ex?.matchBy).length) input.add(new Option(v, v));
       });
-      input.value = seen.has(keep) ? keep : '';
+      input.value = [...input.options].some(o => o.value === keep) ? keep : '';
       placeholder.textContent = 'Select Order No';
     }).catch(() => {
       placeholder.textContent = 'Select Order No';
@@ -869,19 +938,14 @@ function setupItems(form, cfg) {
   let loaded = false;        // rows were loaded from another sheet (e.g. all items of an order)
   let lockMessage = '';
   let lastWarn = 0;
+  const extraTick = form.querySelector('.extra-rate');
+  extraTick?.addEventListener('change', () => { rows().forEach(recalc); updateTotal(); });
 
   function recalc(row) {
     if (!mul) return;
-    const a = parseFloat(val(row, mul.a));
     const to = row.querySelector(`[data-key="${mul.to}"]`);
     if (!to) return;
-    // "factor" = multiply by a fixed number instead of another column (e.g. Tonnage = Bag Qty x 50 kg / 1000)
-    if (mul.factor !== undefined) {
-      to.value = isNaN(a) ? '' : String(Number((a * mul.factor).toFixed(mul.digits ?? 3)));
-      return;
-    }
-    const b = parseFloat(val(row, mul.b));
-    to.value = (isNaN(a) || isNaN(b)) ? '' : (a * b).toFixed(2);
+    to.value = multiplyValue(mul, val(row, mul.a), mul.b ? val(row, mul.b) : '', extraTick?.checked);
   }
   // Totals under the rows: <strong data-sum="amount" data-format="money"> shows the sum of that column
   function updateTotal() {
@@ -1041,6 +1105,7 @@ function setupItems(form, cfg) {
       const filled = all.filter(r => [...r.querySelectorAll('[data-key]')].some(el => el.value.trim() !== ''));
       const use = filled.length ? filled : all.slice(0, 1); // an empty form still shows what is missing
       let firstBad = null;
+      let message = '';
       const items = use.map(r => {
         recalc(r);
         const item = {};
@@ -1051,9 +1116,17 @@ function setupItems(form, cfg) {
           el.classList.toggle('invalid', bad);
           if (bad && !firstBad) firstBad = el;
         });
+        // "positive" in the json: a filled value must be more than 0
+        (opts.positive || []).forEach(k => {
+          const el = r.querySelector(`[data-key="${k}"]`);
+          if (!el || !item[k] || Number(item[k]) > 0) return;
+          el.classList.add('invalid');
+          message = 'Bag Qty and Unit Price must be more than 0.';
+          if (!firstBad) firstBad = el;
+        });
         return item;
       });
-      return { items, firstBad };
+      return { items, firstBad, message };
     }
   };
 }
