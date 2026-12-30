@@ -453,7 +453,7 @@ function setupEntryForm(root, cfg, hooks = {}) {
   // A page with no <form> only shows the list (e.g. Feed Actual Distri.)
   if (!form) return;
 
-  if (hooks.init) hooks.init(form);
+  if (hooks.init) hooks.init(form, itemsApi);
 
   form.addEventListener('input', e => {
     e.target.classList.remove('invalid');
@@ -1070,6 +1070,16 @@ function setupItems(form, cfg) {
   resetRows();
 
   return {
+    // Item codes of the "Master Items" tab: is this code already there? / add new ones to the dropdowns
+    hasCode: code => codes.some(c => c.toLowerCase() === String(code).toLowerCase()),
+    addCodes(items) {
+      items.forEach(({ itemCode, itemName }) => {
+        if (names[itemCode] !== undefined) return;
+        names[itemCode] = itemName;
+        codes.push(itemCode);
+      });
+      rows().forEach(r => { const s = r.querySelector('select[data-key="itemCode"]'); if (s) fillCodes(s); });
+    },
     // Replace the rows with data from another sheet (e.g. all items of an order).
     // lockKeys: the cells that cannot be edited afterwards (the rest, e.g. Unit Price, stay editable).
     loadRows(data, lockKeys = [], message = '') {

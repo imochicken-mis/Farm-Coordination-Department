@@ -34,6 +34,17 @@
 .btn.clear-btn { color: #b3261e; background: #fde8e6; }
 .btn.clear-btn:hover { background: #fbd5d1; filter: none; }
 
+.head-actions { display: flex; gap: 10px; }
+
+/* "Items Add" pop-up (Feed Order Sheet): new rows for the "Master Items" tab */
+dialog.master-box { width: min(620px, calc(100vw - 32px)); max-width: none; max-height: 90vh; overflow: auto; }
+.master-head, .master-row { display: grid; grid-template-columns: 1fr 2fr 34px; gap: 10px; align-items: center; }
+.master-head { margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--n-5b6a61); }
+.master-row { margin-bottom: 8px; }
+.master-row input { min-width: 0; }
+.master-row input.invalid { border-color: var(--danger); }
+.master-error { min-height: 18px; margin: 8px 0; font-size: 13px; color: var(--danger); }
+
 /* Bottom row: status message + Save */
 .form-actions {
   display: flex;
