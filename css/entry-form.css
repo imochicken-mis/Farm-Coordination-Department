@@ -313,6 +313,17 @@ input.locked, select.locked {
   .item-row .item-remove { justify-self: end; grid-column: 2 / 3; grid-row: 1; }
 }
 
+/* Item rows with a tick box in front (Purchase Orders) */
+.items-header.pick,
+.item-row.pick { grid-template-columns: 22px 22px 90px minmax(56px, .8fr) minmax(70px, 1fr) minmax(90px, 2fr) minmax(46px, .7fr) minmax(56px, .9fr) minmax(64px, 1fr); gap: 7px; }
+.pick input[type="checkbox"] { width: 17px; height: 17px; margin: 0; justify-self: center; cursor: pointer; }
+.items-list:not(.picking) .item-pick { visibility: hidden; }
+.pick input[data-format="date"] { font-size: 13px; }
+@media (max-width: 900px) {
+  .item-row.pick { grid-template-columns: 1fr 1fr; }
+  .items-list:not(.picking) .item-pick { display: none; }
+}
+
 /* Merged cells (rows of one order share Order No / Date / Farm): one stripe colour per order */
 .list-section table.saved-table.merged td.sno,
 .list-section table.saved-table.merged td.merged-cell { vertical-align: middle; }

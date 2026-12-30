@@ -587,6 +587,14 @@ function setupEntryForm(root, cfg, hooks = {}) {
     if (!cfg.savedTable?.fromSheet) refreshSavedTable();
     showToast('Saved successfully');
 
+    // Only some items of the order were ticked: the order stays on the screen with the other items
+    if (itemsApi?.keepUnpicked?.()) {
+      (cfg.items.clearAfterPartSave || []).forEach(k => { const el = form.elements[k]; el.value = el.defaultValue; });
+      const lookupHint = form.querySelector('.lookup-hint');
+      if (lookupHint) lookupHint.textContent = '';
+      form.elements[cfg.items.clearAfterPartSave?.[0] || cfg.focus]?.focus();
+      return;
+    }
     form.reset();
     focusFirst();
   }
@@ -617,18 +625,24 @@ function multiplyValue(mul, aText, bText, addExtra = false) {
 
 // The rows of an order that are not yet in the "excludeUsed" tab. With "matchBy" (e.g. ["itemCode", "itemName"],
 // the first one that has a value) it is checked item by item; without it, one saved row uses up the whole order.
-function unusedRows(orderRows, usedRows, matchBy) {
+// "alsoBy" (e.g. ["bagQty"]) tells apart rows of the same item: an exact match is taken first.
+function unusedRows(orderRows, usedRows, matchBy, alsoBy = []) {
   if (!usedRows.length) return orderRows;
   if (!matchBy || usedRows.length >= orderRows.length) return [];
   const keyOf = r => String(matchBy.map(k => String(r[k] ?? '').trim()).find(Boolean) || '').toLowerCase();
-  const count = {};
-  usedRows.forEach(r => { const k = keyOf(r); count[k] = (count[k] || 0) + 1; });
-  return orderRows.filter(r => {
-    const k = keyOf(r);
-    if (!count[k]) return true;
-    count[k]--;
-    return false;
+  const fullKeyOf = r => [keyOf(r), ...alsoBy.map(k => Number(r[k]) || 0)].join('|');
+  let left = orderRows.slice();
+  const unmatched = usedRows.filter(u => {
+    const i = left.findIndex(r => fullKeyOf(r) === fullKeyOf(u));
+    if (i !== -1) left.splice(i, 1);
+    return i === -1;
   });
+  // no exact match (e.g. the quantity was changed later): the item alone decides
+  unmatched.forEach(u => {
+    const i = left.findIndex(r => keyOf(r) === keyOf(u));
+    if (i !== -1) left.splice(i, 1);
+  });
+  return left;
 }
 
 // Set a value; for a dropdown, add the option first if the list does not have it yet.
@@ -778,7 +792,7 @@ function setupLookup(form, lk, itemsApi) {
 
     let done = 0;
     if (byItem) {
-      const left = unusedRows(first, used, ex.matchBy);
+      const left = unusedRows(first, used, ex.matchBy, ex.alsoBy);
       done = first.length - left.length;
       first = left;
       if (!first.length) { setHint(`All items of Order No "${key}" are already in ${ex.sheetTab}.`, 'err'); return; }
@@ -893,7 +907,7 @@ function setupLookup(form, lk, itemsApi) {
       const keep = input.value;
       while (input.options.length > 1) input.remove(1);
       orders.forEach((orderRows, v) => {
-        if (unusedRows(orderRows, usedBy.get(v) || [], ex?.matchBy).length) input.add(new Option(v, v));
+        if (unusedRows(orderRows, usedBy.get(v) || [], ex?.matchBy, ex?.alsoBy).length) input.add(new Option(v, v));
       });
       input.value = [...input.options].some(o => o.value === keep) ? keep : '';
       placeholder.textContent = 'Select Order No';
@@ -931,6 +945,28 @@ function setupItems(form, cfg) {
   let masterLoading = false;
 
   const rows = () => [...list.querySelectorAll('.item-row')];
+  // "selectable": loaded rows have a tick box and only the ticked ones are saved
+  const pickAll = form.querySelector('.pick-all');
+  const picking = () => !!opts.selectable && loaded;
+  const pickedRows = () => (picking() ? rows().filter(r => r.querySelector('.item-pick').checked) : rows());
+  function syncPick() {
+    if (!opts.selectable) return;
+    list.classList.toggle('picking', loaded);
+    if (!pickAll) return;
+    const n = loaded ? pickedRows().length : 0;
+    pickAll.style.visibility = loaded ? '' : 'hidden';
+    pickAll.checked = n > 0 && n === rows().length;
+    pickAll.indeterminate = n > 0 && n < rows().length;
+  }
+  pickAll?.addEventListener('change', () => {
+    rows().forEach(r => { r.querySelector('.item-pick').checked = pickAll.checked; });
+    updateTotal();
+  });
+  list.addEventListener('change', e => {
+    if (!e.target.classList.contains('item-pick')) return;
+    form.querySelector('.form-status').textContent = ''; // e.g. "Please tick the items"
+    updateTotal();
+  });
   const val = (row, key) => (row.querySelector(`[data-key="${key}"]`)?.value ?? '').trim();
 
   // Optional auto calculation per row (e.g. Amount = Bag Qty x Unit Price) and a total under the rows
@@ -949,9 +985,10 @@ function setupItems(form, cfg) {
   }
   // Totals under the rows: <strong data-sum="amount" data-format="money"> shows the sum of that column
   function updateTotal() {
+    syncPick();
     form.querySelectorAll('[data-sum]').forEach(el => {
       const key = el.dataset.sum;
-      const sum = rows().reduce((s, r) => s + (parseFloat(val(r, key)) || 0), 0);
+      const sum = pickedRows().reduce((s, r) => s + (parseFloat(val(r, key)) || 0), 0);
       el.textContent = el.dataset.format === 'money'
         ? sum.toLocaleString('en-US', AMT)
         : sum.toLocaleString('en-US', AMT);
@@ -984,7 +1021,8 @@ function setupItems(form, cfg) {
     const all = rows();
     all.forEach((r, i) => {
       r.querySelector('.item-no').textContent = i + 1;
-      r.querySelector('.item-remove').disabled = all.length === 1;
+      const remove = r.querySelector('.item-remove');
+      if (remove) remove.disabled = all.length === 1;
     });
   }
 
@@ -1003,7 +1041,7 @@ function setupItems(form, cfg) {
         }
       });
     }
-    row.querySelector('.item-remove').addEventListener('click', () => {
+    row.querySelector('.item-remove')?.addEventListener('click', () => {
       row.remove();
       renumber();
       updateTotal();
@@ -1020,8 +1058,8 @@ function setupItems(form, cfg) {
 
   function resetRows() {
     list.innerHTML = '';
-    addRow(false);
     loaded = false;
+    addRow(false);
     if (editButton) { editButton.disabled = true; editButton.textContent = 'Edit'; }
     updateTotal();
     if (hint) hint.textContent = '';
@@ -1089,7 +1127,8 @@ function setupItems(form, cfg) {
         const row = addRow(false);
         Object.entries(d).forEach(([k, v]) => {
           const el = row.querySelector(`[data-key="${k}"]`);
-          if (el) el.value = v ?? '';
+          // data-format="date": a text box that shows 2027-01-05 as 05/01/2027
+          if (el) el.value = el.dataset.format === 'date' ? fmtDate(v ?? '').replace(/-/g, '/') : v ?? '';
         });
         lockKeys.forEach(k => {
           // only cells that got a value are locked; an empty one (e.g. no PO found) stays editable
@@ -1099,10 +1138,24 @@ function setupItems(form, cfg) {
         recalc(row);
       });
       renumber();
-      updateTotal();
       loaded = true;
+      updateTotal();
       if (editButton) { editButton.disabled = false; editButton.textContent = 'Edit'; }
       rows()[0]?.querySelector('[data-key="' + (opts.focusAfterLoad || 'unitPrice') + '"]')?.focus();
+    },
+    // After a save: take away the saved (ticked) rows. false = nothing is left (or rows cannot be ticked)
+    keepUnpicked() {
+      if (!picking()) return false;
+      const saved = pickedRows();
+      if (saved.length === rows().length) return false;
+      saved.forEach(r => r.remove());
+      if (extraTick) extraTick.checked = false;
+      rows().forEach(recalc);
+      renumber();
+      updateTotal();
+      const n = rows().length;
+      if (hint) { hint.textContent = `${n} item${n === 1 ? ' of this order still has' : 's of this order still have'} no PO.`; hint.classList.remove('err'); }
+      return true;
     },
     // Remove rows that were loaded from another sheet (the key, e.g. Order No, was changed)
     clearLoaded() {
@@ -1111,7 +1164,9 @@ function setupItems(form, cfg) {
     // Returns the filled rows as items. Empty extra rows are ignored.
     collect() {
       const required = opts.required || [];
-      const all = rows();
+      const all = pickedRows();
+      if (picking()) rows().filter(r => !all.includes(r)).forEach(r => r.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid')));
+      if (!all.length) return { items: [], firstBad: rows()[0].querySelector('.item-pick'), message: 'Please tick the items of this PO.' };
       const filled = all.filter(r => [...r.querySelectorAll('[data-key]')].some(el => el.value.trim() !== ''));
       const use = filled.length ? filled : all.slice(0, 1); // an empty form still shows what is missing
       let firstBad = null;

@@ -1,4 +1,4 @@
-<p class="page-note">Create a new purchase order by completing the details below. Select an Order No to automatically<br>load all the items of that order, then enter the unit price of each item.</p>
+<p class="page-note">Create a new purchase order by completing the details below. Select an Order No to load the items<br>that have no PO yet, then tick the items of this PO and enter their unit price.</p>
 
 <form class="card entry-form underline-inputs top-accent" id="po-form" novalidate>
   <h2 class="form-section">Purchase Order Details</h2>
@@ -31,26 +31,31 @@
 
   <!-- An order can have many items: all of them are loaded when the Order No is entered.
        Each row below is saved as its own row in the sheet (with the same Po No). -->
-  <div class="items-header">
+  <div class="items-header pick">
+    <span><input type="checkbox" class="pick-all" title="Select all" aria-label="Select all items"></span>
     <span>No</span>
+    <span>Delivery Date</span>
+    <span>Location</span>
     <span>Item Code</span>
     <span>Item Name <span class="req">*</span></span>
     <span>Bag Qty <span class="req">*</span></span>
     <span>Unit Price <span class="req">*</span></span>
     <span>Amount</span>
-    <span></span>
   </div>
   <div class="items-list"></div>
 
   <template class="item-row">
-    <div class="item-row">
+    <div class="item-row pick">
+      <input type="checkbox" class="item-pick" aria-label="Add this item to the PO">
       <span class="item-no"></span>
+      <!-- from the Feed Order Sheet, only shown here (the Feed PO tab has no column for them) -->
+      <input type="text" data-key="deliveryDate" data-format="date" aria-label="Expected Delivery Date" readonly tabindex="-1">
+      <input type="text" data-key="farmName" aria-label="Farm Location" readonly tabindex="-1">
       <input type="text" data-key="itemCode" placeholder="e.g.2924CB" aria-label="Item Code" autocomplete="off">
       <input type="text" data-key="itemName" placeholder="Item name" aria-label="Item Name" autocomplete="off">
       <input type="number" data-key="bagQty" min="0" step="any" placeholder="0" aria-label="Bag Qty">
       <input type="number" data-key="unitPrice" min="0" step="any" placeholder="0.00" aria-label="Unit Price">
       <input type="text" data-key="amount" placeholder="0.00" aria-label="Amount" readonly tabindex="-1">
-      <button type="button" class="item-remove" title="Remove this item" aria-label="Remove this item">✕</button>
     </div>
   </template>
 

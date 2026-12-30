@@ -34,11 +34,14 @@
     "excludeUsed": {
       "sheetTab": "Feed PO",
       "sheetUrlKey": "feedPO",
-      "matchBy": ["itemCode", "itemName"]
+      "matchBy": ["itemCode", "itemName"],
+      "alsoBy": ["bagQty"]
     },
     "toItems": {
       "itemCode": "itemCode",
       "itemName": "itemName",
+      "deliveryDate": "deliveryDate",
+      "farmName": "farmName",
       "bagQty": "bagQty"
     },
     "lockMessage": "These details were loaded automatically from the Feed Order Sheet. To change them, please enter a different Order No."
@@ -132,6 +135,9 @@
       "to": "amount",
       "extraRate": 0.18
     },
-    "focusAfterLoad": "unitPrice"
+    "focusAfterLoad": "unitPrice",
+    "selectable": true,
+    "labels": { "deliveryDate": "Delivery Date", "farmName": "Location" },
+    "clearAfterPartSave": ["poNo", "poDate"]
   }
 }
