@@ -2,10 +2,10 @@
   "sheetTab": "Feed GRN",
   "sheetUrlKey": "feedGRN",
   "storageKey": "grnEntries.v1",
-  "focus": "orderNo",
+  "focus": "poNo",
   "requireTabSupport": true,
   "required": [
-    "orderNo",
+    "poNo",
     "grnNo",
     "grnDate"
   ],
@@ -19,16 +19,16 @@
       "GRN Date"
     ],
     [
+      "poNo",
+      "PO No"
+    ],
+    [
+      "poDate",
+      "PO Date"
+    ],
+    [
       "orderNo",
       "Order No"
-    ],
-    [
-      "deliveryDate",
-      "Expected Delivery Date"
-    ],
-    [
-      "farmName",
-      "Farm Location"
     ],
     [
       "chequeNo",
@@ -40,33 +40,39 @@
     ]
   ],
   "lookup": {
-    "by": "orderNo",
-    "sheetUrlKey": "feedOrder",
-    "lockFilled": true,
-  "optionsFrom": { "sheetTab": "Feed PO", "sheetUrlKey": "feedPO" },
+    "by": "poNo",
+    "keyLabel": "PO No",
+    "sheetUrlKey": "feedPO",
+    "clientFilter": true,
+    "lockFilled": false,
+    "clearFillOnChange": true,
+    "excludeUsed": {
+      "sheetTab": "Feed GRN",
+      "sheetUrlKey": "feedGRN",
+      "matchBy": [
+        "itemCode",
+        "itemName"
+      ],
+      "alsoBy": [
+        "bagQty",
+        "deliveryDate",
+        "farmName"
+      ]
+    },
     "lockMessage": "These details were loaded automatically. Click Edit to change Bag Qty; Tonnage is calculated automatically.",
     "sources": [
       {
-        "sheetTab": "Feed Order Sheet",
+        "sheetTab": "Feed PO",
         "fill": {
-          "deliveryDate": "deliveryDate",
-          "farmName": "farmName"
+          "poDate": "poDate",
+          "orderNo": "orderNo"
         },
         "items": {
+          "deliveryDate": "deliveryDate",
+          "farmName": "farmName",
           "itemCode": "itemCode",
           "itemName": "itemName",
           "bagQty": "bagQty",
-          "tonnage": "tonnage"
-        }
-      },
-      {
-        "sheetTab": "Feed PO",
-        "label": "Purchase Order",
-        "matchBy": "itemCode",
-        "fill": {},
-        "items": {
-          "poNo": "poNo",
-          "poDate": "poDate",
           "value": "amount"
         }
       }
@@ -151,7 +157,6 @@
         "grnNo",
         "grnDate",
         "orderNo",
-        "farmName",
         "chequeNo",
         "cicInvNo"
       ]
@@ -164,15 +169,16 @@
       "to": "tonnage",
       "digits": 3
     },
-    "editableLoaded": ["bagQty"],
+    "editableLoaded": [
+      "bagQty"
+    ],
     "required": [
-      "itemName",
-      "poNo"
+      "itemName"
     ],
     "focusAfterLoad": "itemName",
     "labels": {
-      "poNo": "PO No",
-      "poDate": "PO Date"
+      "deliveryDate": "Delivery Date",
+      "farmName": "Location"
     }
   }
 }

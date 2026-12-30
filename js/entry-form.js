@@ -608,7 +608,7 @@ function setupEntryForm(root, cfg, hooks = {}) {
   });
 
   if (cfg.itemMaster && !cfg.items) setupItemMaster(form, cfg.itemMaster);
-  if (cfg.lookup) setupLookup(form, cfg.lookup, itemsApi);
+  if (cfg.lookup) setupLookup(form, cfg.lookup, itemsApi, hooks);
 
   focusFirst();
 }
@@ -625,23 +625,23 @@ function multiplyValue(mul, aText, bText, addExtra = false) {
 
 // The rows of an order that are not yet in the "excludeUsed" tab. With "matchBy" (e.g. ["itemCode", "itemName"],
 // the first one that has a value) it is checked item by item; without it, one saved row uses up the whole order.
-// "alsoBy" (e.g. ["bagQty"]) tells apart rows of the same item: an exact match is taken first.
+// "alsoBy" (e.g. ["bagQty", "deliveryDate"]) tells apart rows of the same item: the closest match is taken first.
 function unusedRows(orderRows, usedRows, matchBy, alsoBy = []) {
   if (!usedRows.length) return orderRows;
   if (!matchBy || usedRows.length >= orderRows.length) return [];
   const keyOf = r => String(matchBy.map(k => String(r[k] ?? '').trim()).find(Boolean) || '').toLowerCase();
-  const fullKeyOf = r => [keyOf(r), ...alsoBy.map(k => Number(r[k]) || 0)].join('|');
-  let left = orderRows.slice();
-  const unmatched = usedRows.filter(u => {
-    const i = left.findIndex(r => fullKeyOf(r) === fullKeyOf(u));
-    if (i !== -1) left.splice(i, 1);
-    return i === -1;
-  });
-  // no exact match (e.g. the quantity was changed later): the item alone decides
-  unmatched.forEach(u => {
-    const i = left.findIndex(r => keyOf(r) === keyOf(u));
-    if (i !== -1) left.splice(i, 1);
-  });
+  const valueOf = v => (v !== '' && !isNaN(v) ? Number(v) : String(v ?? '').slice(0, 10));
+  const left = orderRows.slice();
+  let unmatched = usedRows;
+  // first all of "alsoBy", then fewer (a saved row without a date, a changed quantity), at last the item alone
+  for (let n = alsoBy.length; n >= 0; n--) {
+    const fullKeyOf = r => [keyOf(r), ...alsoBy.slice(0, n).map(k => valueOf(r[k]))].join('|');
+    unmatched = unmatched.filter(u => {
+      const i = left.findIndex(r => fullKeyOf(r) === fullKeyOf(u));
+      if (i !== -1) left.splice(i, 1);
+      return i === -1;
+    });
+  }
   return left;
 }
 
@@ -697,7 +697,8 @@ function setupItemMaster(form, im) {
 // Page json "lookup" is either one tab (sheetTab + fill) or several tabs ("sources": [...]).
 // With several tabs the first one decides the item (the user picks if the order has many items),
 // the next ones are matched to it ("matchBy", e.g. itemCode).
-function setupLookup(form, lk, itemsApi) {
+function setupLookup(form, lk, itemsApi, hooks = {}) {
+  const keyLabel = lk.keyLabel || 'Order No';
   // "toItems": all items of the order are loaded as item rows (instead of choosing one item)
   // Each source can have "fill" (order level fields of the form) and "items" (columns of the item rows).
   const sources = lk.sources || [
@@ -750,15 +751,17 @@ function setupLookup(form, lk, itemsApi) {
     if (input.value.trim() === lastKey) return;
     unlockFields();
     if (toItems) itemsApi.clearLoaded();
+    if (lk.clearFillOnChange) filledKeys.forEach(k => { form.elements[k].value = ''; });
     lastKey = ''; // typing the previous Order No again must load it again
   });
 
   async function fetchRows(src, key) {
-    const q = `?sheet=${encodeURIComponent(src.sheetTab)}&${lk.by}=${encodeURIComponent(key)}`;
+    // "clientFilter": the Apps Script only searches by Order No, so other keys are filtered here
+    const q = `?sheet=${encodeURIComponent(src.sheetTab)}&${lk.clientFilter ? 'all=1' : `${lk.by}=${encodeURIComponent(key)}`}`;
     const res = await fetch(urlOf(src) + q);
     const json = await res.json();
     if (!json.ok) throw new Error(json.error || 'lookup failed');
-    return json.rows;
+    return lk.clientFilter ? json.rows.filter(r => String(r[lk.by] ?? '').trim() === key) : json.rows;
   }
 
   async function run() {
@@ -780,6 +783,7 @@ function setupLookup(form, lk, itemsApi) {
         byItem ? fetchRows(ex, key) : Promise.resolve([]),
         ...sources.map(s => fetchRows(s, key))
       ]);
+      if (hooks.completeRows && all[0].length) all[0] = await hooks.completeRows(all[0]);
     } catch (err) {
       lastKey = '';
       setHint('Could not load from Google Sheet. Please check the Apps Script setup.', 'err');
@@ -788,14 +792,14 @@ function setupLookup(form, lk, itemsApi) {
 
     if (key !== input.value.trim()) return; // key changed while loading
     let first = all[0];
-    if (!first.length) { setHint(`Order No "${key}" was not found in ${sources[0].sheetTab}.`, 'err'); return; }
+    if (!first.length) { setHint(`${keyLabel} "${key}" was not found in ${sources[0].sheetTab}.`, 'err'); return; }
 
     let done = 0;
     if (byItem) {
       const left = unusedRows(first, used, ex.matchBy, ex.alsoBy);
       done = first.length - left.length;
       first = left;
-      if (!first.length) { setHint(`All items of Order No "${key}" are already in ${ex.sheetTab}.`, 'err'); return; }
+      if (!first.length) { setHint(`All items of ${keyLabel} "${key}" are already in ${ex.sheetTab}.`, 'err'); return; }
     }
 
     if (toItems) {
@@ -891,7 +895,7 @@ function setupLookup(form, lk, itemsApi) {
     const src = lk.optionsFrom || sources[0]; // "optionsFrom" {sheetTab, sheetUrlKey}: take the Order Nos from another tab (e.g. Feed PO)
     const placeholder = input.options[0];
     if (!urlOf(src)) { setHint('Google Sheet is not connected yet.', 'err'); return; }
-    placeholder.textContent = 'Loading order numbers…';
+    placeholder.textContent = 'Loading…';
     const getAll = (url, tab) => fetch(`${url}?sheet=${encodeURIComponent(tab)}&all=1`).then(r => r.json())
       .then(j => { if (!j.ok) throw new Error(j.error || 'load failed'); return j.rows; });
     const ex = lk.excludeUsed;
@@ -910,10 +914,10 @@ function setupLookup(form, lk, itemsApi) {
         if (unusedRows(orderRows, usedBy.get(v) || [], ex?.matchBy, ex?.alsoBy).length) input.add(new Option(v, v));
       });
       input.value = [...input.options].some(o => o.value === keep) ? keep : '';
-      placeholder.textContent = 'Select Order No';
+      placeholder.textContent = `Select ${keyLabel}`;
     }).catch(() => {
-      placeholder.textContent = 'Select Order No';
-      setHint('Could not load the Order Nos from Google Sheet.', 'err');
+      placeholder.textContent = `Select ${keyLabel}`;
+      setHint(`Could not load the ${keyLabel}s from Google Sheet.`, 'err');
     });
   }
   if (input.tagName === 'SELECT') {
@@ -1179,7 +1183,11 @@ function setupItems(form, cfg) {
       const items = use.map(r => {
         recalc(r);
         const item = {};
-        r.querySelectorAll('[data-key]').forEach(el => { item[el.dataset.key] = el.value.trim(); });
+        r.querySelectorAll('[data-key]').forEach(el => {
+          const v = el.value.trim();
+          // a date shown as 05/01/2027 is saved as 2027-01-05
+          item[el.dataset.key] = el.dataset.format === 'date' ? v.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, '$3-$2-$1') : v;
+        });
         required.forEach(k => {
           const el = r.querySelector(`[data-key="${k}"]`);
           const bad = !item[k];

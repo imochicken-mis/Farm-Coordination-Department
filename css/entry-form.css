@@ -313,6 +313,19 @@ input.locked, select.locked {
   .item-row .item-remove { justify-self: end; grid-column: 2 / 3; grid-row: 1; }
 }
 
+/* GRN item rows: delivery date and location first */
+.items-header.grn,
+.item-row.grn { grid-template-columns: 22px 90px minmax(56px, .8fr) minmax(70px, 1fr) minmax(90px, 2fr) minmax(56px, .8fr) minmax(56px, .8fr) minmax(70px, 1fr) 34px; gap: 7px; }
+.item-row.grn input { min-width: 0; padding: 0 6px; font-size: 13px; }
+@media (max-width: 900px) {
+  .item-row.grn { grid-template-columns: 1fr 1fr; }
+}
+
+/* GRN: everything that is filled automatically is grey (Bag Qty turns white after "Edit") */
+#grn-form #poDate,
+#grn-form #orderNo,
+#grn-form .item-row input:not(.loaded-editable) { background: var(--n-e5ebe7); color: var(--n-5b6a61); font-weight: 500; cursor: default; }
+
 /* Item rows with a tick box in front (Purchase Orders) */
 .items-header.pick,
 .item-row.pick { grid-template-columns: 22px 22px 90px minmax(56px, .8fr) minmax(70px, 1fr) minmax(90px, 2fr) minmax(46px, .7fr) minmax(56px, .9fr) minmax(64px, 1fr); gap: 7px; }
