@@ -1133,8 +1133,13 @@ function setupItems(form, cfg) {
         lockKeys.forEach(k => {
           // only cells that got a value are locked; an empty one (e.g. no PO found) stays editable
           const el = row.querySelector(`[data-key="${k}"]`);
-          if (el && String(d[k] ?? '') !== '') { el.readOnly = true; el.classList.add('locked'); }
+          if (el && String(d[k] ?? '') !== '') {
+            el.readOnly = true;
+            el.classList.add('locked');
+            if (opts.selectable) el.tabIndex = -1; // Tab goes from one Unit Price to the next
+          }
         });
+        if (opts.selectable) row.querySelector('.item-pick').tabIndex = -1;
         recalc(row);
       });
       renumber();
