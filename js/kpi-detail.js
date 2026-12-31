@@ -86,7 +86,7 @@ window.pages['kpi-detail'] = root => {
       el.classList.toggle('kd-red', !!red);
     };
     setCard('status', state === 'ok' ? 'Achieved' : state === 'bad' ? 'Not Achieved' : '-', state === 'bad');
-    setCard('value', pct === null ? '-' : `${pct.toFixed(2)}%`);
+    setCard('value', pct === null ? '-' : `${pct.toFixed(2)}%`, state === 'bad');
     setCard('standard', `${STANDARD}%`);
     setCard('variance', variance === null ? '-'
       : `${variance > 0 ? '+' : variance < 0 ? '−' : ''}${Math.abs(variance).toFixed(2)}%`, variance !== null && variance < 0);
@@ -175,7 +175,7 @@ window.pages['kpi-detail'] = root => {
     'kpi-1': {
       kicker: 'Order-wise delivery', title: 'Expected Order vs Actual', names: ['Expected Order', 'Actual'], dateNames: ['Expected Date', 'Actual Date'],
       unit: 'bags', axis: 'BAGS', cat: 'Order', delay: 'Delivery', empty: 'No order data for the selected month.', totals: ['Total Expected', 'Total Actual'],
-      tl: ['Order No', 'Expected Date', 'Actual Date', 'Order Bag', 'Actual Bag'],
+      tl: ['PO No', 'Expected Date', 'Actual Date', 'Order Bag', 'Actual Bag'],
       id: r => r.orderNo, a: r => num(r.bagQty), b: r => num(r.bag), d1: r => r.expectedDeliveryDate, d2: r => r.grn,
       c1: ['#19c3b2', '#0e9c8e'], c2: ['#3f4f57', '#232f35'], dot1: '#12b5a5', dot2: '#2b3a42', table: true
     },
@@ -204,8 +204,8 @@ window.pages['kpi-detail'] = root => {
     const m = String(value ?? '').match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? { y: +m[1], m: +m[2], d: +m[3], t: Date.UTC(+m[1], +m[2] - 1, +m[3]) } : null;
   };
-  const dateLong = value => { const p = parseDay(value); return p ? `${p.y}/${String(p.m).padStart(2, '0')}/${String(p.d).padStart(2, '0')}` : '-'; };
-  const dateShort = value => { const p = parseDay(value); return p ? `${String(p.m).padStart(2, '0')}/${String(p.d).padStart(2, '0')}` : '-'; };
+  const dateLong = value => { const p = parseDay(value); return p ? `${String(p.d).padStart(2, '0')}/${String(p.m).padStart(2, '0')}/${p.y}` : '-'; };
+  const dateShort = value => { const p = parseDay(value); return p ? `${String(p.d).padStart(2, '0')}/${String(p.m).padStart(2, '0')}` : '-'; };
   // "1 Day", "0 Day", "21 Days", "2 Months" (late) or "2 Days early"
   const delayInfo = (expected, actual) => {
     const a = parseDay(expected), b = parseDay(actual);
@@ -236,6 +236,16 @@ window.pages['kpi-detail'] = root => {
     return s === 'late' ? 'late' : s === 'pending' ? 'pending' : s.includes('notfull') ? 'notfull' : 'ontime';
   };
   const RESULT_RANK = { pending: -1, ontime: 0, notfull: 1, late: 2 };
+  // a sheet date as yyyy-mm-dd: the cell may arrive as 2026-12-01, as 01/12/2026 (dd/mm/yyyy) or,
+  // when it is not formatted as a date, as the sheet's day number (46357). Anything else gives ''.
+  const toIso = v => {
+    const s = String(v ?? '').trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+    if (/^[4-6]\d{4}(\.\d+)?$/.test(s)) return new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(s)) * 864e5).toISOString().slice(0, 10);
+    return '';
+  };
   const tableHost = root.querySelector('[data-kd-table]');
   const drawTable = orders => {
     if (!tableHost) return;
@@ -281,9 +291,8 @@ window.pages['kpi-detail'] = root => {
       const o = byGroup.get(no) || { no, ordered: 0, actual: 0, expected: '', actualDate: '', result: '' };
       o.ordered += cfg.a(r);
       o.actual += cfg.b(r);
-      const exp = String(cfg.d1(r) ?? '').slice(0, 10);
-      const act0 = String(cfg.d2(r) ?? '').slice(0, 10);
-      const act = /^\d{4}-\d{2}-\d{2}$/.test(act0) ? act0 : '';          // "Not Found" etc. is not a date
+      const exp = toIso(cfg.d1(r));
+      const act = toIso(cfg.d2(r));                                        // "Not Found" etc. is not a date
       if (exp && (!o.expected || exp < o.expected)) o.expected = exp;      // earliest planned date of the group
       if (act && act > o.actualDate) o.actualDate = act;                   // last actual date of the group
       const res = String(r.kpi ?? '').trim();                                // 'OnTime' | 'OnTime-NotFull' | 'Late'

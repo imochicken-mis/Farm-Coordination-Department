@@ -20,7 +20,7 @@ window.pages['chick-report'] = (root, cfg) => {
   const COLUMNS = cfg.columns;
   setupTableExport(root, table, cfg.title || cfg.sheetTab || 'chicks-report');
 
-  const dotDate = fmtDate; // DD-MM-YYYY
+  const dotDate = fmtDate; // DD/MM/YYYY
   const num = v => parseFloat(String(v ?? '').replace(/,/g, '')) || 0;
   const fmt = v => (v === '' || v == null ? '' : Number(v).toLocaleString('en-US', AMT));
 

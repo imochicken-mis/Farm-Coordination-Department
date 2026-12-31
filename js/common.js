@@ -39,10 +39,10 @@ function chooseBox(message, options) {
   });
 }
 
-// The whole system shows dates as DD-MM-YYYY. fmtDate("2026-11-19") -> "19-11-2026" (anything else is returned as it is)
+// The whole system shows dates as DD/MM/YYYY. fmtDate("2026-11-19") -> "19/11/2026" (anything else is returned as it is)
 function fmtDate(v) {
   const m = String(v ?? '').match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);
-  return m ? `${m[3]}-${m[2]}-${m[1]}` : String(v ?? '');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v ?? '');
 }
 
 // Preview popup: shows label/value rows and asks to confirm. Returns a Promise<boolean>.

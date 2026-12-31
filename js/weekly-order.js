@@ -26,7 +26,7 @@ window.pages['weekly-order'] = (root, cfg) => {
 
   const p2 = n => String(n).padStart(2, '0');
   const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
-  const dotDate = fmtDate; // DD-MM-YYYY
+  const dotDate = fmtDate; // DD/MM/YYYY
   const num = v => parseFloat(String(v ?? '').replace(/,/g, '')) || 0;
   const fmt = v => (v === '' || v == null ? '' : Number(v).toLocaleString('en-US', AMT));
 
